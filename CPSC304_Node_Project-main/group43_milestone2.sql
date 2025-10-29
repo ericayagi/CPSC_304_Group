@@ -1,0 +1,331 @@
+CREATE TABLE CAMPUSAREA (
+  areaID   INTEGER PRIMARY KEY,
+  areaName VARCHAR2(40) UNIQUE NOT NULL
+);
+
+CREATE TABLE BUILDING (
+  buildingID   INTEGER PRIMARY KEY,
+  buildingName VARCHAR2(40),
+  address      VARCHAR2(40) UNIQUE NOT NULL,
+  areaID       INTEGER NOT NULL,
+  FOREIGN KEY (areaID) REFERENCES CAMPUSAREA(areaID) ON DELETE CASCADE
+);
+
+CREATE TABLE STATION (
+  stationID   INTEGER PRIMARY KEY,
+  floor       VARCHAR2(5) NOT NULL,
+  installDate DATE,
+  model       VARCHAR2(20),
+  buildingID  INTEGER NOT NULL,
+  UNIQUE (floor, buildingID),
+  FOREIGN KEY (buildingID) REFERENCES BUILDING(buildingID) ON DELETE CASCADE
+);
+
+CREATE TABLE StationIsA_BottleFiller (
+  stationID INTEGER PRIMARY KEY,
+  hasSensor CHAR(1) NOT NULL,
+  flowRate  VARCHAR2(10),
+  FOREIGN KEY (stationID) REFERENCES STATION(stationID) ON DELETE CASCADE
+);
+
+CREATE TABLE StationIsA_Fountain (
+  stationID    INTEGER PRIMARY KEY,
+  numberSpouts INTEGER,
+  height       INTEGER,
+  FOREIGN KEY (stationID) REFERENCES STATION(stationID) ON DELETE CASCADE
+);
+
+CREATE TABLE REPORT_METRICS (
+  reportCategory VARCHAR2(30) PRIMARY KEY,
+  flagSeverity   VARCHAR2(10),
+  predictedHours INTEGER,
+  toEscalate     CHAR(1)
+);
+
+CREATE TABLE TECHNICIAN (
+  techID   INTEGER PRIMARY KEY,
+  techName VARCHAR2(40) NOT NULL,
+  phone    VARCHAR2(14) UNIQUE NOT NULL
+);
+
+CREATE TABLE TEST_TYPE (
+  testType     VARCHAR2(20) PRIMARY KEY,
+  testFacility VARCHAR2(20)
+);
+
+CREATE TABLE RANGE_STATUS (
+  inRange     CHAR(1) PRIMARY KEY,
+  isDrinkable CHAR(1)
+);
+
+CREATE TABLE WATER_RESULT (
+  waterQualityResult VARCHAR2(40) PRIMARY KEY,
+  inRange            CHAR(1) NOT NULL,
+  FOREIGN KEY (inRange) REFERENCES RANGE_STATUS(inRange) ON DELETE CASCADE
+);
+
+CREATE TABLE MAINTENANCE_ACTION (
+  nextAction VARCHAR2(20) PRIMARY KEY,
+  canClose   CHAR(1) NOT NULL
+);
+
+CREATE TABLE MAINTENANCE_STATUS (
+  ticketStatus VARCHAR2(20) PRIMARY KEY,
+  nextAction   VARCHAR2(20) NOT NULL,
+  FOREIGN KEY (nextAction) REFERENCES MAINTENANCE_ACTION(nextAction)
+);
+
+CREATE TABLE MAINTENANCE_SERVICE (
+  serviceDate   DATE PRIMARY KEY,
+  annualInspect DATE
+);
+
+CREATE TABLE USERS (
+  userID   INTEGER PRIMARY KEY,
+  userName VARCHAR2(40) UNIQUE NOT NULL,
+  userType VARCHAR2(20)
+);
+
+CREATE TABLE ISSUE_REPORT_MAIN (
+  reportID       INTEGER PRIMARY KEY,
+  reportCategory VARCHAR2(30),
+  reportDate     DATE,
+  userID         INTEGER,
+  stationID      INTEGER,
+  FOREIGN KEY (reportCategory) REFERENCES REPORT_METRICS(reportCategory) ON DELETE CASCADE,
+  FOREIGN KEY (userID)         REFERENCES USERS(userID) ON DELETE CASCADE,
+  FOREIGN KEY (stationID)      REFERENCES STATION(stationID) ON DELETE CASCADE
+);
+
+CREATE TABLE SENSOR (
+  sensorID          INTEGER PRIMARY KEY,
+  bottleSaveCounter INTEGER,
+  stationID         INTEGER UNIQUE,
+  FOREIGN KEY (stationID) REFERENCES STATION(stationID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE MAINTENANCE_TICKET (
+  ticketID    INTEGER PRIMARY KEY,
+  ticketStatus VARCHAR2(20) NOT NULL,
+  serviceDate DATE,
+  techID      INTEGER,
+  stationID   INTEGER NOT NULL,
+  FOREIGN KEY (ticketStatus) REFERENCES MAINTENANCE_STATUS(ticketStatus),
+  FOREIGN KEY (serviceDate)  REFERENCES MAINTENANCE_SERVICE(serviceDate),
+  FOREIGN KEY (techID)       REFERENCES TECHNICIAN(techID),
+  FOREIGN KEY (stationID)    REFERENCES STATION(stationID)
+);
+
+CREATE TABLE WATER_QUALITY_TEST_MAIN (
+  testID            INTEGER,
+  stationID         INTEGER NOT NULL,
+  waterQualityResult VARCHAR2(40) NOT NULL,
+  dateCollected     DATE NOT NULL,
+  testType          VARCHAR2(20) NOT NULL,
+  PRIMARY KEY (testID, stationID),
+  UNIQUE (stationID, dateCollected),
+  FOREIGN KEY (stationID)         REFERENCES STATION(stationID) ON DELETE CASCADE,
+  FOREIGN KEY (waterQualityResult) REFERENCES WATER_RESULT(waterQualityResult) ON DELETE CASCADE,
+  FOREIGN KEY (testType)          REFERENCES TEST_TYPE(testType) ON DELETE CASCADE
+);
+
+CREATE TABLE Performs (
+  testID   INTEGER,
+  stationID INTEGER,
+  techID   INTEGER,
+  PRIMARY KEY (testID, stationID, techID),
+  FOREIGN KEY (testID, stationID) REFERENCES WATER_QUALITY_TEST_MAIN(testID, stationID) ON DELETE CASCADE,
+  FOREIGN KEY (techID)            REFERENCES TECHNICIAN(techID) ON DELETE CASCADE
+);
+
+
+-- CAMPUSAREA
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (10, 'Nerds');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (12, 'Super Nerds');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (8,  'West Campus');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (2,  'North Campus');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (20, 'Residence North Campus');
+
+-- BUILDING (added all buildings referenced by STATION)
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (100, 'ICCS',            '2399 Main Mall', 10);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (200, 'Engineering',     '2566 Main Mall', 12);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (103, 'Swing',           '2399 East Mall', 8);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (400, 'Arts Block D',    '600 Main Mall',  2);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (500, 'Brock Commons',   'Far far Mall',   20);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (300, 'Chemistry',       '123 Science Rd', 10);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (201, 'Eng Annex',       '2570 Main Mall', 12);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (401, 'Arts Block E',    '602 Main Mall',  2);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (204, 'Eng Lab',         '2580 Main Mall', 12);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (403, 'Arts Block F',    '604 Main Mall',  2);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (303, 'Physics',         '125 Science Rd', 10);
+INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (101, 'ICCS Annex',      '2401 Main Mall', 10);
+
+-- STATION
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (1, '1st', DATE '2021-01-02', 'special', 100);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (2, '2nd', DATE '2020-03-02', 'extra', 200);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (3, '3rd', DATE '2023-12-23', 'regular', 300);
+
+-- Add missing station 4 (needed by BottleFiller data)
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (4, '1st', DATE '2019-11-20', 'special', 201);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (5, '2nd', DATE '2024-08-30', 'regular', 201);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (6, '4th', DATE '2019-11-20', 'special', 401);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (7, '2nd', DATE '2021-01-02', 'regular', 204);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (8, '4th', DATE '2020-01-02', 'extra', 403);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (9, '3rd', DATE '2023-04-23', 'regular', 303);
+
+INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
+VALUES (10, '1st', DATE '2024-08-30', 'regular', 101);
+
+-- Station subtypes
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (1, '1', 'fast');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (2, '1', 'slow');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (3, '0', 'regular');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (4, '0', 'fast');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (5, '1', 'slow');
+
+INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (6, 2, 130);
+INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (8, 1, 150);
+INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (10, 2, 160);
+INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (7, 1, 130);
+INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (5, 1, 130);
+
+-- SENSOR
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (500, 5000, 5);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (501, 40,   4);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (502, 0,    3);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (503, 4999, 2);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (504, 1255, 1);
+
+-- RANGE_STATUS only two tuples are logical here
+INSERT INTO RANGE_STATUS (inRange, isDrinkable) VALUES ('Y', 'Y');
+INSERT INTO RANGE_STATUS (inRange, isDrinkable) VALUES ('N', 'N');
+
+-- WATER_RESULT
+INSERT INTO WATER_RESULT (waterQualityResult, inRange) VALUES ('7.2',   'Y');
+INSERT INTO WATER_RESULT (waterQualityResult, inRange) VALUES ('8.9',   'N');
+INSERT INTO WATER_RESULT (waterQualityResult, inRange) VALUES ('0.002', 'Y');
+INSERT INTO WATER_RESULT (waterQualityResult, inRange) VALUES ('0.009', 'N');
+INSERT INTO WATER_RESULT (waterQualityResult, inRange) VALUES ('120',   'N');
+
+-- TEST_TYPE
+INSERT INTO TEST_TYPE (testType, testFacility) VALUES ('pH',       'UBC EnviroLab');
+INSERT INTO TEST_TYPE (testType, testFacility) VALUES ('Lead',     'UBC EnviroLab');
+INSERT INTO TEST_TYPE (testType, testFacility) VALUES ('Bacteria', 'WaterSafe Labs');
+INSERT INTO TEST_TYPE (testType, testFacility) VALUES ('Chlorine', 'HydroTest BC');
+INSERT INTO TEST_TYPE (testType, testFacility) VALUES ('Fluoride', 'AquaHealth Lab');
+
+-- USERS
+INSERT INTO USERS (userID, userName, userType) VALUES (1000, 'Bob Leponge',   'staff');
+INSERT INTO USERS (userID, userName, userType) VALUES (1001, 'Nicole Bostan', 'student');
+INSERT INTO USERS (userID, userName, userType) VALUES (1002, 'Jianding Bai',  'student');
+INSERT INTO USERS (userID, userName, userType) VALUES (1003, 'Erica Yagi',    'student');
+INSERT INTO USERS (userID, userName, userType) VALUES (1004, 'Jessica Wong',  'staff');
+
+INSERT INTO USERS (userID, userName, userType) VALUES (1005, 'Extra User',    'student');
+
+-- REPORT_METRICS
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('Leak',          'Moderate', 2, 'N');
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('Button stuck',  'Moderate', 2, 'N');
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('Broken spout',  'Moderate', 2, 'N');
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('No water',      'Moderate', 2, 'N');
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('Sensor defect', 'Moderate', 2, 'N');
+
+-- ISSUE_REPORT_MAIN
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3000, 'Leak',          DATE '2025-10-13', 1000, 1);
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3001, 'No water',      DATE '2025-10-13', 1000, 1);
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3002, 'Broken spout',  DATE '2025-09-13', 1002, 3);
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3003, 'Sensor defect', DATE '2024-05-30', 1004, 3);
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3004, 'Button stuck',  DATE '2023-08-08', 1003, 4);
+
+-- MAINTENANCE 
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('NEW',          '0');
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('ASSIGN TECH',  '0');
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('COMPLETED',    '1');
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('FLAG',         '0');
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('MANAGER',      '0');
+
+INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('NEW',         'NEW');
+INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('IN_PROGRESS', 'ASSIGN TECH');
+INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('COMPLETED',   'COMPLETED');
+INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('STALE',       'FLAG');
+INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('DELAY',       'MANAGER');
+
+-- MAINTENANCE_SERVICE (included a date used by tickets)
+INSERT INTO MAINTENANCE_SERVICE (serviceDate,   annualInspect) VALUES (DATE '2025-10-19', DATE '2026-10-19');
+INSERT INTO MAINTENANCE_SERVICE (serviceDate,   annualInspect) VALUES (DATE '2025-02-03', DATE '2026-02-03');
+INSERT INTO MAINTENANCE_SERVICE (serviceDate,   annualInspect) VALUES (DATE '2025-08-24', DATE '2026-08-24');
+INSERT INTO MAINTENANCE_SERVICE (serviceDate,   annualInspect) VALUES (DATE '2024-12-16', DATE '2025-12-16'); 
+INSERT INTO MAINTENANCE_SERVICE (serviceDate,   annualInspect) VALUES (DATE '2025-09-23', DATE '2026-09-23');
+
+-- TECHNICIAN
+INSERT INTO TECHNICIAN (techID, techName, phone) VALUES (1, 'Honey MacDonald', '778-342-4432');
+INSERT INTO TECHNICIAN (techID, techName, phone) VALUES (2, 'John King',       '604-566-3432');
+INSERT INTO TECHNICIAN (techID, techName, phone) VALUES (3, 'Betty White',     '403-433-3677');
+INSERT INTO TECHNICIAN (techID, techName, phone) VALUES (4, 'Sponge Bob',      '604-987-2234');
+INSERT INTO TECHNICIAN (techID, techName, phone) VALUES (5, 'Indiana Jones',   '778-109-5533');
+
+-- WATER_QUALITY_TEST_MAIN
+INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+VALUES (101, 2, '7.2',   DATE '2025-10-01', 'pH');
+INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+VALUES (102, 1, '8.9',   DATE '2025-10-03', 'pH');
+INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+VALUES (103, 3, '0.002', DATE '2025-10-02', 'Lead');
+INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+VALUES (104, 4, '0.009', DATE '2025-10-04', 'Lead');
+INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+VALUES (105, 5, '120',   DATE '2025-10-05', 'Bacteria');
+
+-- Performs 
+INSERT INTO Performs (testID, stationID, techID) VALUES (101, 2, 1);
+INSERT INTO Performs (testID, stationID, techID) VALUES (102, 1, 2);
+INSERT INTO Performs (testID, stationID, techID) VALUES (103, 3, 4);
+INSERT INTO Performs (testID, stationID, techID) VALUES (104, 4, 5);
+INSERT INTO Performs (testID, stationID, techID) VALUES (105, 5, 3);
+
+-- MAINTENANCE_TICKET (NULLs correct; statuses match; serviceDate exists)
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
+VALUES (1000, 'NEW',        NULL,                NULL,   1);
+
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
+VALUES (1001, 'IN_PROGRESS', NULL,                1,      4);
+
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
+VALUES (1002, 'STALE',        NULL,                4,      10);
+
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
+VALUES (1003, 'DELAY',      NULL,                2,      3);
+
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
+VALUES (1004, 'COMPLETED',  
+        DATE '2024-12-16',   3,      2);
+        
+
+
