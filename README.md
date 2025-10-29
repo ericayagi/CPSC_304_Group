@@ -9,4 +9,4 @@ Our proposed application is a campus-wide hydration location platform that allow
 
 The system promotes sustainability, improves accessibility, and streamlines maintenance operations for campus hydration infrastructure.
 
-![ER Diagram] (picture/er_diagram.png)
+![ER Diagram](picture/er_diagram.png)
