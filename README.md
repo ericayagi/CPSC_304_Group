@@ -1,5 +1,5 @@
 # CPSC 304 Group 43 Project 
-## Water Station Campus Management and Map
+## Water Station Management and Campus Location Map
 
 Our proposed application is a campus-wide hydration location platform that allows students and staff to easily locate, use, and request maintenance of water refill stations and drinking fountains. The app integrates an interactive map with two user modes:
 
@@ -10,3 +10,4 @@ Our proposed application is a campus-wide hydration location platform that allow
 The system promotes sustainability, improves accessibility, and streamlines maintenance operations for campus hydration infrastructure.
 
 ![ER Diagram](picture/er_diagram.png)
+
