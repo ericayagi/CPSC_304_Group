@@ -1,0 +1,76 @@
+Summary,Issue key,Status,Project key,Assignee,Creator,Due date,Description,Custom field (Start date),Parent summary,Status Category,Status Category Changed
+Write up PDF submission of milestone,G4-67,In Progress,G4,Nicoleta Bostan,Nicoleta Bostan,,,,Milestone 3: Project Check-In,In Progress,29/Oct/25 6:42 PM
+Attend Milestone 3 TA meeting,G4-35,To Do,G4,,Jianding Bai,05/Nov/25 12:00 AM,,05/Nov/25 12:00 AM,Milestone 3: Project Check-In,To Do,29/Oct/25 11:11 AM
+Submit repo URL on Canvas,G4-34,In Progress,G4,Erica Yagi,Jianding Bai,30/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,In Progress,29/Oct/25 12:34 PM
+Commit milestone 2,G4-33,Done,G4,Erica Yagi,Jianding Bai,30/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,Done,29/Oct/25 12:02 PM
+Commit milestone 1,G4-32,Done,G4,Jianding Bai,Jianding Bai,30/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,Done,29/Oct/25 12:02 PM
+Commit README,G4-31,Done,G4,Nicoleta Bostan,Jianding Bai,30/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,Done,29/Oct/25 12:02 PM
+Insert a tuple + verify in SQL Plus (all should complete before meeting),G4-29,To Do,G4,,Jianding Bai,03/Nov/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,To Do,29/Oct/25 11:10 AM
+Edit sample code & re-run to confirm changes (all should complete before meeting),G4-28,To Do,G4,,Jianding Bai,03/Nov/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,To Do,29/Oct/25 11:10 AM
+Run provided JS + Oracle sample project (all should complete on own machine before meeting),G4-26,To Do,G4,,Jianding Bai,03/Nov/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,To Do,29/Oct/25 11:08 AM
+Create Jira board with milestones 3–6 tasks,G4-23,Done,G4,,Jianding Bai,29/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,Done,29/Oct/25 12:02 PM
+Draft detailed timeline + task breakdown (all),G4-22,In Progress,G4,Erica Yagi,Jianding Bai,29/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,In Progress,29/Oct/25 12:34 PM
+Milestone 3: Project Check-In,G4-19,In Progress,G4,Erica Yagi,Jianding Bai,31/Oct/25 12:00 AM,,29/Oct/25 12:00 AM,Milestone 3: Project Check-In,In Progress,29/Oct/25 12:34 PM
+UX -> click on map pins to see details ,G4-66,To Do,G4,Erica Yagi,Nicoleta Bostan,10/Nov/25 12:00 AM,"nice to have
+
+when you click on the pin view floor location in building, status of station, type of station",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:57 PM
+regular user buttons (report issue view),G4-65,To Do,G4,Nicoleta Bostan,Nicoleta Bostan,10/Nov/25 12:00 AM,"For specific station user should be able to report issue if needed which takes them to the view of filling the report form:
+
+# filled reportDate automatically
+# reportCategory to fill which will determine automatically the flagSeverity, predictedHours, and toEscalate",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:57 PM
+regular user buttons (station map view),G4-64,To Do,G4,Jianding Bai,Nicoleta Bostan,10/Nov/25 12:00 AM,A user should be able to see the campus map and when zooming into close by buildings see pins with the locations of water stations,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:56 PM
+technician buttons (water test view),G4-63,To Do,G4,Erica Yagi,Nicoleta Bostan,08/Nov/25 12:00 AM,"A technician when sampling from a specific station should be able to fill out water quality test form 
+
+This form can be edited as it progresses",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:56 PM
+technician buttons (main view),G4-62,To Do,G4,Nicoleta Bostan,Nicoleta Bostan,07/Nov/25 12:00 AM,"A technician’s main view is different
+
+View map of stations that require servicing, or have open tickets for whatever reason ",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:55 PM
+technician buttons (issue reports view),G4-61,To Do,G4,Jianding Bai,Nicoleta Bostan,08/Nov/25 12:00 AM,Technician should be able to see all issue reports and filter through to see which issue they can generate a maintenance ticket for and sign up for repair,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:55 PM
+technician buttons (maintenance tickets view),G4-60,To Do,G4,Erica Yagi,Nicoleta Bostan,08/Nov/25 12:00 AM,"A technician should be able to 
+
+# open tickets for all stations
+# open tickets assigned for them specifically
+# open tickets for specific stations
+# work on tickets
+# create a maintenance ticket from issue report for station 
+# assign/update/delete maintenance tickets",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:49 PM
+build map view of stations ,G4-59,To Do,G4,Nicoleta Bostan,Nicoleta Bostan,21/Nov/25 12:00 AM,look into using Google Maps API? ,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:48 PM
+landing page (login),G4-58,To Do,G4,Jianding Bai,Nicoleta Bostan,05/Nov/25 12:00 AM,should be able to tell whether we have to generate a technician or regular user view,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:48 PM
+build dashboard (different view technician vs others) ,G4-57,To Do,G4,Erica Yagi,Nicoleta Bostan,05/Nov/25 12:00 AM,Make sure o include relevant buttons as described in other tasks,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:47 PM
+implement error handling with appropriate GUI messages,G4-56,To Do,G4,Nicoleta Bostan,Nicoleta Bostan,19/Nov/25 12:00 AM,"If a user is doing something incorrect, there should be some error that prevents that action or alerts of missing field, etc",31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:44 PM
+"write meaningful JOIN, UPDATE, DELETE, DIVISION",G4-55,To Do,G4,Jianding Bai,Nicoleta Bostan,10/Nov/25 12:00 AM,as requested by the different buttons and views of the application,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:42 PM
+implementation of security practices (sanitization) ,G4-54,To Do,G4,Erica Yagi,Nicoleta Bostan,26/Nov/25 12:00 AM,not sure what this means yet,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:38 PM
+UI/UX design initial meeting to decide on the screens flow and look,G4-53,To Do,G4,,Nicoleta Bostan,05/Nov/25 12:00 AM,To schedule meeting early on to discuss design requirements ,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 5:37 PM
+GUI Design final meeting,G4-44,To Do,G4,,Erica Yagi,19/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:16 AM
+Submit code + SQL + PDF (final commit),G4-18,To Do,G4,Nicoleta Bostan,Erica Yagi,28/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:03 AM
+Final testing and bug fixes ,G4-17,To Do,G4,,Erica Yagi,27/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:03 AM
+Write Milestone 4 PDF summary,G4-16,To Do,G4,Erica Yagi,Erica Yagi,25/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:03 AM
+Integrate and test all routes ,G4-15,To Do,G4,,Erica Yagi,24/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:03 AM
+"Implement Query 7–10 (Agg, Nested Agg, Division, GroupBy)",G4-14,To Do,G4,Jianding Bai,Erica Yagi,21/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:03 AM
+"Implement Query 4–6 (Select, Projection, Join)",G4-13,To Do,G4,Nicoleta Bostan,Erica Yagi,19/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+"Implement Query 1–3 (Insert, Delete, Update)",G4-12,To Do,G4,Erica Yagi,Erica Yagi,17/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+Build base GUI (HTML + Vue.js or React + CSS),G4-11,To Do,G4,Jianding Bai,Erica Yagi,14/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+Set up backend connection (db.js + connection pool; Oracle MySQL),G4-10,To Do,G4,Nicoleta Bostan,Erica Yagi,12/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+"Verify constraints (PK, FK, CHECK)",G4-9,To Do,G4,Nicoleta Bostan,Erica Yagi,11/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+Write SQL setup script (DROP + CREATE + INSERT),G4-8,To Do,G4,Erica Yagi,Erica Yagi,10/Nov/25 12:00 AM,,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:02 AM
+Milestone 4: Implementation,G4-7,To Do,G4,Erica Yagi,Erica Yagi,28/Nov/25 12:00 AM,*Goal:* Complete working application with GUI + 10 queries + SQL setup script.,31/Oct/25 12:00 AM,Milestone 4: Implementation,To Do,29/Oct/25 11:01 AM
+check error handling and appropriate display on interface,G4-48,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:17 AM
+check implementation of security practices,G4-47,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:17 AM
+prep demo DIVISION ,G4-46,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:16 AM
+prep demo nested aggregation w/ GROUP BY + interface,G4-45,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:16 AM
+prep demo aggregation w/ HAVING + interface,G4-43,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:15 AM
+prep demo aggregation w/ GROUP BY + interface,G4-42,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:15 AM
+prep demo JOIN plus meaningful query ,G4-41,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:14 AM
+prep demo projection ,G4-40,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:14 AM
+"prep demo selection, filtering, searching",G4-39,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:13 AM
+prep UPDATE query of non-PK attributes but FK or UNIQUE,G4-38,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:13 AM
+prep demo DELETE with correct cascading,G4-37,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:12 AM
+prep demo INSERT (table with FK) 1. successful 2. handling of invalid insert with gui message,G4-36,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:11 AM
+Answer technical qs,G4-30,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:10 AM
+"be ready to drop, recreate, reload sql tables",G4-27,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:08 AM
+Book demo slot with TA,G4-25,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:08 AM
+"Make sure not to make changes to repo after milestone 4. If so, write explanation",G4-21,To Do,G4,,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 11:06 AM
+Milestone 5: Group Demo,G4-6,To Do,G4,Nicoleta Bostan,Nicoleta Bostan,03/Dec/25 12:00 AM,,28/Nov/25 12:00 AM,Milestone 5: Group Demo,To Do,29/Oct/25 10:56 AM
+Complete peer evaluation,G4-52,To Do,G4,,Jianding Bai,28/Nov/25 12:00 AM,,27/Nov/25 12:00 AM,Milestone 6: Peer & Self Evaluation,To Do,29/Oct/25 11:55 AM
+Complete self-assessment,G4-51,To Do,G4,,Jianding Bai,28/Nov/25 12:00 AM,,27/Nov/25 12:00 AM,Milestone 6: Peer & Self Evaluation,To Do,29/Oct/25 11:55 AM
+Milestone 6: Peer & Self Evaluation,G4-50,To Do,G4,Jianding Bai,Jianding Bai,28/Nov/25 12:00 AM,,,Milestone 6: Peer & Self Evaluation,To Do,29/Oct/25 11:52 AM
