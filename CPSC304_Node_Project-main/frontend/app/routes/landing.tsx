@@ -14,7 +14,7 @@ export default function Landing() {
       <h1>Choose your profile</h1>
       <p>Select the option that matches you:</p>
       <div>
-        <Link to="/home">
+        <Link to="/user">
           <button>I am a regular user</button>
         </Link>
         <Link to="/technician">

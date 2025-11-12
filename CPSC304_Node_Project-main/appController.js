@@ -25,6 +25,11 @@ router.get("/station", async (req, res) => {
   res.json({ data: tableContent });
 });
 
+router.get("/issue_report", async (req, res) => {
+    const tableContent = await appService.fetchIssueReportForStationTableFromDb();
+    res.json({ data: tableContent });
+  });
+
 router.post("/initiate-demotable", async (req, res) => {
   const initiateResult = await appService.initiateDemotable();
   if (initiateResult) {

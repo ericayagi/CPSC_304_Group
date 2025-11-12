@@ -90,6 +90,21 @@ async function fetchStationTableFromDb() {
   });
 }
 
+async function fetchIssueReportForStationTableFromDb() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, s.floor, b.buildingname 
+      FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
+      WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid AND s.status = 'issue'
+      ORDER BY irm.reportDate
+    `);
+    return result.rows;
+  }).catch((err) => {
+    console.error("Error fetching issue reports:", err);
+    return [];
+  });
+}
+
 async function initiateDemotable() {
   return await withOracleDB(async (connection) => {
     try {
@@ -155,4 +170,5 @@ module.exports = {
   insertDemotable,
   updateNameDemotable,
   countDemotable,
+  fetchIssueReportForStationTableFromDb,
 };

@@ -1,6 +1,16 @@
+import type { Route } from "./+types/user";
+import { Link } from "react-router";
 import { useState, useEffect } from "react";
 
-export function Welcome() {
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Regular User Dashboard" },
+    { name: "description", content: "Welcome to your dashboard!" },
+  ];
+}
+
+export default function Home() {
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
   const [stationData, setStationData] = useState<any[] | null>(null);
 
@@ -40,6 +50,7 @@ export function Welcome() {
 
   return (
     <div>
+      <Link to="/">← Back to profile selection</Link>
       <h1>Welcome</h1>
       <p>Database Status: {dbStatus}</p>
       <p>Station table data</p>
@@ -49,7 +60,8 @@ export function Welcome() {
             <th>id</th>
             <th>floor</th>
             <th>install date</th>
-            <th>building id</th>
+            <th>status</th>
+            <th>model</th>
           </tr>
         </thead>
         <tbody>
@@ -60,11 +72,12 @@ export function Welcome() {
                 <td>{s[1]}</td>
                 <td>{s[2]}</td>
                 <td>{s[3]}</td>
+                <td>{s[4]}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4}>No station data available</td>
+              <td colSpan={5}>No station data available</td>
             </tr>
           )}
         </tbody>
