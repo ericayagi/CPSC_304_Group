@@ -1,6 +1,7 @@
-import type { Route } from "./+types/home";
+import type { Route } from "./+types/user";
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
+
 
 export function meta({}: Route.MetaArgs) {
   return [
