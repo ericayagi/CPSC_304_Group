@@ -22,6 +22,7 @@ CREATE TABLE STATION (
   stationID   INTEGER PRIMARY KEY,
   floor       VARCHAR2(5) NOT NULL,
   installDate DATE,
+  status      VARCHAR2(15),
   model       VARCHAR2(20),
   buildingID  INTEGER NOT NULL,
   UNIQUE (floor, buildingID),
@@ -111,7 +112,6 @@ CREATE TABLE SENSOR (
   FOREIGN KEY (stationID) REFERENCES STATION(stationID) ON DELETE CASCADE
 );
 
-
 CREATE TABLE MAINTENANCE_TICKET (
   ticketID    INTEGER PRIMARY KEY,
   ticketStatus VARCHAR2(20) NOT NULL,
@@ -119,7 +119,7 @@ CREATE TABLE MAINTENANCE_TICKET (
   techID      INTEGER,
   stationID   INTEGER NOT NULL,
   FOREIGN KEY (ticketStatus) REFERENCES MAINTENANCE_STATUS(ticketStatus),
-  FOREIGN KEY (serviceDate)  REFERENCES MAINTENANCE_SERVICE(serviceDate),
+  FOREIGN KEY (serviceDate)  REFERENCES MAINTENANCE_SERVICE(serviceDate) ON DELETE SET NULL,
   FOREIGN KEY (techID)       REFERENCES TECHNICIAN(techID),
   FOREIGN KEY (stationID)    REFERENCES STATION(stationID)
 );
@@ -169,36 +169,35 @@ INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (303, 'P
 INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (101, 'ICCS Annex',      '2401 Main Mall', 10);
 
 -- STATION
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (1, '1st', DATE '2021-01-02', 'special', 100);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (1, '1st', DATE '2021-01-02', 'issue', 'special', 100);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (2, '2nd', DATE '2020-03-02', 'extra', 200);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (2, '2nd', DATE '2020-03-02', 'ok',  'extra', 200);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (3, '3rd', DATE '2023-12-23', 'regular', 300);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (3, '3rd', DATE '2023-12-23', 'issue', 'regular', 300);
 
--- Add missing station 4 (needed by BottleFiller data)
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (4, '1st', DATE '2019-11-20', 'special', 201);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (4, '1st', DATE '2019-11-20', 'issue', 'special', 201);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (5, '2nd', DATE '2024-08-30', 'regular', 201);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (5, '2nd', DATE '2024-08-30', 'ok', 'regular', 201);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (6, '4th', DATE '2019-11-20', 'special', 401);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (6, '4th', DATE '2019-11-20', 'ok', 'special', 401);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (7, '2nd', DATE '2021-01-02', 'regular', 204);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (7, '2nd', DATE '2021-01-02', 'ok', 'regular', 204);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (8, '4th', DATE '2020-01-02', 'extra', 403);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (8, '4th', DATE '2020-01-02', 'ok', 'extra', 403);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (9, '3rd', DATE '2023-04-23', 'regular', 303);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (9, '3rd', DATE '2023-04-23', 'ok', 'regular', 303);
 
-INSERT INTO STATION (stationID, floor, installDate, model, buildingID)
-VALUES (10, '1st', DATE '2024-08-30', 'regular', 101);
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (10, '1st', DATE '2024-08-30', 'in-maintenance', 'regular', 101);
 
 -- Station subtypes
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (1, '1', 'fast');
@@ -211,7 +210,6 @@ INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (6, 2, 
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (8, 1, 150);
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (10, 2, 160);
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (7, 1, 130);
-INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (5, 1, 130);
 
 -- SENSOR
 INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (500, 5000, 5);
@@ -332,7 +330,7 @@ VALUES (1003, 'DELAY',      NULL,                2,      3);
 
 INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
 VALUES (1004, 'COMPLETED',  
-        DATE '2024-12-16',   3,      2);
-        
+        DATE '2024-12-16',   3,        2);
+
 
 
