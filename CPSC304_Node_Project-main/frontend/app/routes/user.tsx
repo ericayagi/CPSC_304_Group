@@ -60,7 +60,8 @@ export default function Home() {
             <th>id</th>
             <th>floor</th>
             <th>install date</th>
-            <th>building id</th>
+            <th>status</th>
+            <th>model</th>
           </tr>
         </thead>
         <tbody>
@@ -71,11 +72,12 @@ export default function Home() {
                 <td>{s[1]}</td>
                 <td>{s[2]}</td>
                 <td>{s[3]}</td>
+                <td>{s[4]}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4}>No station data available</td>
+              <td colSpan={5}>No station data available</td>
             </tr>
           )}
         </tbody>
