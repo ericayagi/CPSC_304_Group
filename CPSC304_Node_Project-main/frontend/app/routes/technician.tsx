@@ -11,7 +11,7 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Technician() {
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
-  const [stationData, setStationData] = useState<any[] | null>(null);
+  const [issueReportData, setIssueReportData] = useState<any[] | null>(null);
 
   useEffect(() => {
     const checkConnection = async () => {
@@ -30,7 +30,21 @@ export default function Technician() {
       }
     };
 
+    const getIssueReportData = async () => {
+        try {
+          const response = await fetch("http://localhost:65535/issue_report", {
+            method: "GET",
+          });
+          const data = await response.json();
+          setIssueReportData(data.data);
+        } catch (error) {
+          console.log(error);
+          setDbStatus("Failed to connect to database");
+        }
+      };
+
     checkConnection();
+    getIssueReportData();
   }, []);
 
   return (
@@ -39,6 +53,38 @@ export default function Technician() {
       
       <h1>Technician Dashboard</h1>
       <p>Database Status: {dbStatus}</p>
+
+      <p>Newly open issue reports data</p>
+      <table>
+        <thead>
+          <tr>
+            <th>reportID</th>
+            <th>reportDate</th>
+            <th>reportCategory</th>
+            <th>stationID</th>
+            <th>floor</th>
+            <th>buildingName</th>
+          </tr>
+        </thead>
+        <tbody>
+          {issueReportData && issueReportData.length > 0 ? (
+            issueReportData.map((s: any) => (
+              <tr key={s}>
+                <td>{s[0]}</td>
+                <td>{s[1]}</td>
+                <td>{s[2]}</td>
+                <td>{s[3]}</td>
+                <td>{s[4]}</td>
+                <td>{s[5]}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={6}>No station data available</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }
