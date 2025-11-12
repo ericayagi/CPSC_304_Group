@@ -1,7 +1,7 @@
 import type { Route } from "./+types/user";
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
-
+import { checkDbConnection, getStationData } from "../services/api";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -15,15 +15,9 @@ export default function Home() {
   const [stationData, setStationData] = useState<any[] | null>(null);
 
   useEffect(() => {
-    const checkConnection = async () => {
+    const initializeConnection = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:65535/check-db-connection",
-          {
-            method: "GET",
-          }
-        );
-        const data = await response.json();
+        const data = await checkDbConnection();
         setDbStatus(data.message || "Connected successfully");
       } catch (error) {
         console.log(error);
@@ -31,12 +25,9 @@ export default function Home() {
       }
     };
 
-    const getStationData = async () => {
+    const fetchStationData = async () => {
       try {
-        const response = await fetch("http://localhost:65535/station", {
-          method: "GET",
-        });
-        const data = await response.json();
+        const data = await getStationData();
         setStationData(data.data);
       } catch (error) {
         console.log(error);
@@ -44,8 +35,8 @@ export default function Home() {
       }
     };
 
-    checkConnection();
-    getStationData();
+    initializeConnection();
+    fetchStationData();
   }, []);
 
   return (

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import type { Route } from "./+types/technician";
+import { checkDbConnection, getIssueReports } from "../services/api";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -15,15 +16,9 @@ export default function Technician() {
   const [showReports, setShowReports] = useState<boolean>(false);
 
   useEffect(() => {
-    const checkConnection = async () => {
+    const initializeConnection = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:65535/check-db-connection",
-          {
-            method: "GET",
-          }
-        );
-        const data = await response.json();
+        const data = await checkDbConnection();
         setDbStatus(data.message || "Connected successfully");
       } catch (error) {
         console.log(error);
@@ -31,7 +26,7 @@ export default function Technician() {
       }
     };
 
-    checkConnection();
+    initializeConnection();
   }, []);
 
   const getIssueReportData = async () => {
@@ -40,10 +35,7 @@ export default function Technician() {
       return;
     }
     try {
-      const response = await fetch("http://localhost:65535/issue_report", {
-        method: "GET",
-      });
-      const data = await response.json();
+      const data = await getIssueReports();
       setIssueReportData(data.data);
       setShowReports(true);
     } catch (error) {
