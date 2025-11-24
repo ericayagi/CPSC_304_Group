@@ -156,7 +156,6 @@ async function countDemotable() {
 
 module.exports = {
   testOracleConnection,
-  fetchDemotableFromDb,
   fetchStationTableFromDb,
   initiateDemotable,
   insertDemotable,
