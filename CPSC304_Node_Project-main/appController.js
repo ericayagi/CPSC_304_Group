@@ -15,11 +15,6 @@ router.get("/check-db-connection", async (req, res) => {
   }
 });
 
-router.get("/demotable", async (req, res) => {
-  const tableContent = await appService.fetchDemotableFromDb();
-  res.json({ data: tableContent });
-});
-
 router.get("/station", async (req, res) => {
   const tableContent = await appService.fetchStationTableFromDb();
   res.json({ data: tableContent });
