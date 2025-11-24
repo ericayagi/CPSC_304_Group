@@ -1,1 +1,95 @@
-@import "tailwindcss";
+* {
+    box-sizing: border-box;
+  }
+
+body {
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+h2 {
+  margin-top: 20px;
+  margin-bottom: 15px;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+h3 {
+  margin-top: 15px;
+  margin-bottom: 10px;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+p {
+  margin-bottom: 10px;
+}
+
+button {
+  margin: 5px 10px 5px 0;
+  padding: 10px 20px;
+  background-color: rgb(227, 87, 6);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: rgb(186, 66, 13);
+}
+
+a {
+  color:  rgb(227, 87, 6);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid rgb(235, 235, 235);
+}
+
+th {
+  background-color: rgb(245, 245, 245);
+  font-weight: 600;
+}
+
+tr:hover {
+  background-color: rgb(249, 249, 249);
+}
+
+section {
+  margin-bottom: 30px;
+}
+
+div > div {
+  margin-top: 10px;
+}
