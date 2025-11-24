@@ -15,9 +15,6 @@ export default function LocateStations() {
     }
   };
 
-  useEffect(() => {
-    loadStations();
-  }, []);
 
   const handleTakeOutOfService = (stationId: string) => {
     // TODO: Implement take out of service logic (ie update the database status of water station)
