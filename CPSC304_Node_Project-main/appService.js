@@ -72,14 +72,6 @@ async function testOracleConnection() {
   });
 }
 
-async function fetchDemotableFromDb() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT * FROM DEMOTABLE");
-    return result.rows;
-  }).catch(() => {
-    return [];
-  });
-}
 
 async function fetchStationTableFromDb() {
   return await withOracleDB(async (connection) => {
