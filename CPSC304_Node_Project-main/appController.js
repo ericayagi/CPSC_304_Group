@@ -17,13 +17,13 @@ router.get("/check-db-connection", async (req, res) => {
 
 router.get("/station", async (req, res) => {
   const tableContent = await appService.fetchStationTableFromDb();
-  res.json({ data: tableContent });
+  res.json(tableContent);
 });
 
 router.get("/issue_report", async (req, res) => {
-    const tableContent = await appService.fetchIssueReportForStationTableFromDb();
-    res.json({ data: tableContent });
-  });
+  const tableContent = await appService.fetchIssueReportForStationTableFromDb();
+  res.json(tableContent);
+});
 
 router.post("/initiate-demotable", async (req, res) => {
   const initiateResult = await appService.initiateDemotable();
