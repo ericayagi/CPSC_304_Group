@@ -21,3 +21,14 @@ export const getStationData = async () => {
   });
   return response.json();
 };
+
+export async function createTicket(reportId: number, stationId: number, reportCategory: string) {
+    const response = await fetch(`${API_BASE_URL}/maintenance-ticket`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reportId, stationId, reportCategory })
+    });
+    return response.json();
+}
+
+
