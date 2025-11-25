@@ -158,6 +158,65 @@ async function createMaintenanceTicket(reportId, stationId, reportCategory) {
     });
   }
 
+async function fetchAssignedMaintenanceTickets(techId) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT mt.ticketID, mt.ticketStatus, mt.reportCategory, mt.serviceDate, mt.stationID, s.floor, b.buildingname
+       FROM MAINTENANCE_TICKET mt, STATION s, Building b
+       WHERE mt.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND mt.techID = :techId
+       ORDER BY mt.ticketID`,
+      { techId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    const transformedData = result.rows.map(row => ({
+      ticketId: Number(row.TICKETID),
+      ticketStatus: row.TICKETSTATUS,
+      reportCategory: row.REPORTCATEGORY,
+      serviceDate: row.SERVICEDATE,
+      stationId: Number(row.STATIONID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME
+    }));
+    
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching assigned tickets:", err);
+    return { data: [] };
+  });
+}
+
+async function fetchUnassignedMaintenanceTickets() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT mt.ticketID, mt.ticketStatus, mt.reportCategory, mt.serviceDate, mt.stationID, s.floor, b.buildingname
+       FROM MAINTENANCE_TICKET mt, STATION s, Building b
+       WHERE mt.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND mt.techID IS NULL
+       ORDER BY mt.ticketID`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    const transformedData = result.rows.map(row => ({
+      ticketId: Number(row.TICKETID),
+      ticketStatus: row.TICKETSTATUS,
+      reportCategory: row.REPORTCATEGORY,
+      serviceDate: row.SERVICEDATE,
+      stationId: Number(row.STATIONID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME
+    }));
+    
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching unassigned tickets:", err);
+    return { data: [] };
+  });
+}
 
 module.exports = {
   testOracleConnection,
