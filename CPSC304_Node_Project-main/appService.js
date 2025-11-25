@@ -135,6 +135,28 @@ async function fetchIssueReportForStationTableFromDb() {
   });
 }
 
+async function createMaintenanceTicket(reportId, stationId, reportCategory) {
+    return await withOracleDB(async (connection) => {
+      await connection.execute(
+        `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
+         VALUES (ticket_seq.NEXTVAL, 'NEW', :1, NULL, NULL, :2, :0)`,
+        [reportCategory, stationId, reportId],
+        { autoCommit: false }
+      );
+      
+      await connection.execute(
+        `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :1`,
+        [stationId],
+        { autoCommit: false }
+      );
+      
+      await connection.commit();
+      return { success: true };
+    }).catch((err) => {
+      console.error("Error creating maintenance ticket:", err);
+      return { success: false, error: err.message };
+    });
+  }
 
 
 module.exports = {
