@@ -71,7 +71,7 @@ router.get("/count-demotable", async (req, res) => {
 
 router.post("/maintenance-ticket", async (req, res) => {
   const { reportId, stationId, reportCategory } = req.body;
-  
+
   const result = await appService.createMaintenanceTicket(
     reportId,
     stationId,
