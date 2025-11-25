@@ -107,9 +107,13 @@ async function fetchStationTableFromDb() {
 async function fetchIssueReportForStationTableFromDb() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, s.floor, b.buildingname 
+      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, s.floor, b.buildingname, s.status
       FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
-      WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid AND s.status = 'issue'
+      WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid
+      AND NOT EXISTS (
+        SELECT t.reportID
+        FROM MAINTENANCE_TICKET t
+        WHERE t.reportID = irm.reportid)
       ORDER BY irm.reportDate`,
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -131,60 +135,86 @@ async function fetchIssueReportForStationTableFromDb() {
   });
 }
 
-async function initiateDemotable() {
-  return await withOracleDB(async (connection) => {
-    try {
-      await connection.execute(`DROP TABLE DEMOTABLE`);
-    } catch (err) {
-      console.log("Table might not exist, proceeding to create...");
-    }
+async function createMaintenanceTicket(reportId, stationId, reportCategory) {
+    return await withOracleDB(async (connection) => {
+      await connection.execute(
+        `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
+         VALUES (ticket_seq.NEXTVAL, 'NEW', :1, NULL, NULL, :2, :0)`,
+        [reportCategory, stationId, reportId],
+        { autoCommit: false }
+      );
+      
+      await connection.execute(
+        `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :1`,
+        [stationId],
+        { autoCommit: false }
+      );
+      
+      await connection.commit();
+      return { success: true };
+    }).catch((err) => {
+      console.error("Error creating maintenance ticket:", err);
+      return { success: false, error: err.message };
+    });
+  }
 
-    const result = await connection.execute(`
-            CREATE TABLE DEMOTABLE (
-                id NUMBER PRIMARY KEY,
-                name VARCHAR2(20)
-            )
-        `);
-    return true;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function insertDemotable(id, name) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO DEMOTABLE (id, name) VALUES (:id, :name)`,
-      [id, name],
-      { autoCommit: true }
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function updateNameDemotable(oldName, newName) {
+async function fetchAssignedMaintenanceTickets(techId) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `UPDATE DEMOTABLE SET name=:newName where name=:oldName`,
-      [newName, oldName],
-      { autoCommit: true }
+      `SELECT mt.ticketID, mt.ticketStatus, mt.reportCategory, mt.serviceDate, mt.stationID, s.floor, b.buildingname
+       FROM MAINTENANCE_TICKET mt, STATION s, Building b
+       WHERE mt.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND mt.techID = :techId
+       ORDER BY mt.ticketID`,
+      { techId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
+    
+    const transformedData = result.rows.map(row => ({
+      ticketId: Number(row.TICKETID),
+      ticketStatus: row.TICKETSTATUS,
+      reportCategory: row.REPORTCATEGORY,
+      serviceDate: row.SERVICEDATE,
+      stationId: Number(row.STATIONID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME
+    }));
+    
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching assigned tickets:", err);
+    return { data: [] };
   });
 }
 
-async function countDemotable() {
+async function fetchUnassignedMaintenanceTickets() {
   return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT Count(*) FROM DEMOTABLE");
-    return result.rows[0][0];
-  }).catch(() => {
-    return -1;
+    const result = await connection.execute(
+      `SELECT mt.ticketID, mt.ticketStatus, mt.reportCategory, mt.serviceDate, mt.stationID, s.floor, b.buildingname
+       FROM MAINTENANCE_TICKET mt, STATION s, Building b
+       WHERE mt.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND mt.techID IS NULL
+       ORDER BY mt.ticketID`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    const transformedData = result.rows.map(row => ({
+      ticketId: Number(row.TICKETID),
+      ticketStatus: row.TICKETSTATUS,
+      reportCategory: row.REPORTCATEGORY,
+      serviceDate: row.SERVICEDATE,
+      stationId: Number(row.STATIONID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME
+    }));
+    
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching unassigned tickets:", err);
+    return { data: [] };
   });
 }
 
@@ -192,4 +222,7 @@ module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
   fetchIssueReportForStationTableFromDb,
+  createMaintenanceTicket,
+  fetchAssignedMaintenanceTickets,
+  fetchUnassignedMaintenanceTickets,
 };

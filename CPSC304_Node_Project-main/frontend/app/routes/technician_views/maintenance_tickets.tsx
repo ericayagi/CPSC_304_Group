@@ -1,21 +1,52 @@
 import { useState } from "react";
+import { getAssignedTickets, getUnassignedTickets } from "../../services/api";
+
+interface MaintenanceTicket {
+  ticketId: number;
+  ticketStatus: string;
+  reportCategory: string;
+  serviceDate: string | null;
+  stationId: number;
+  floor: string;
+  buildingName: string;
+}
 
 export default function MaintenanceTickets() {
-  const [assignedTickets, setAssignedTickets] = useState<any[] | null>(null);
-  const [unassignedTickets, setUnassignedTickets] = useState<any[] | null>(
-    null
-  );
-  const [selectedTicket, setSelectedTicket] = useState<string | null>(null);
+  const [assignedTickets, setAssignedTickets] = useState<MaintenanceTicket[] | null>(null);
+  const [unassignedTickets, setUnassignedTickets] = useState<MaintenanceTicket[] | null>(null);
+  const [showAssigned, setShowAssigned] = useState<boolean>(false);
+  const [showUnassigned, setShowUnassigned] = useState<boolean>(false);
+  const techId = 1; // TODO: Get from authentication/session
 
-  const loadAssignedTickets = () => {
-    // TODO: Connect to API to fetch assigned tickets for specific technician
+  const loadAssignedTickets = async () => {
+    if (showAssigned) {
+      setShowAssigned(false);
+      return;
+    }
+    try {
+      const data = await getAssignedTickets(techId);
+      setAssignedTickets(data.data);
+      setShowAssigned(true);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const loadUnassignedTickets = () => {
-    // TODO: Connect to API to fetch unassigned tickets
+  const loadUnassignedTickets = async () => {
+    if (showUnassigned) {
+      setShowUnassigned(false);
+      return;
+    }
+    try {
+      const data = await getUnassignedTickets();
+      setUnassignedTickets(data.data);
+      setShowUnassigned(true);
+    } catch (error) {
+      console.error("Error loading unassigned tickets:", error);
+    }
   };
 
-  const handlePickUpTicket = (ticketId: string) => {
+  const handlePickUpTicket = (ticketId: number) => {
     // TODO: Implement pick up ticket logic by assigning self to ticket and updating the databse
   };
 
@@ -25,23 +56,79 @@ export default function MaintenanceTickets() {
 
       <section style={{ marginBottom: "30px" }}>
         <h3>My Assigned Tickets</h3>
-        <button onClick={loadAssignedTickets}>Load My Tickets</button>
+        <button onClick={loadAssignedTickets}>
+          {showAssigned ? "Hide" : "Load"} My Tickets
+        </button>
         <div style={{ marginTop: "10px" }}>
-          {
-            // TODO: Display assigned tickets table
-          }
-          <p>Assigned tickets will appear here...</p>
+          {showAssigned && assignedTickets && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                  <th>Service Date</th>
+                  <th>Station ID</th>
+                  <th>Floor</th>
+                  <th>Building</th>
+                </tr>
+              </thead>
+              <tbody>
+                {assignedTickets.map((ticket) => (
+                  <tr key={ticket.ticketId}>
+                    <td>{ticket.ticketId}</td>
+                    <td>{ticket.ticketStatus}</td>
+                    <td>{ticket.reportCategory}</td>
+                    <td>{ticket.serviceDate || "Not performed"}</td>
+                    <td>{ticket.stationId}</td>
+                    <td>{ticket.floor}</td>
+                    <td>{ticket.buildingName}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
 
       <section style={{ marginBottom: "30px" }}>
         <h3>Unassigned Tickets</h3>
-        <button onClick={loadUnassignedTickets}>Load Available Tickets</button>
+        <button onClick={loadUnassignedTickets}>
+          {showUnassigned ? "Hide" : "Load"} Available Tickets
+        </button>
         <div style={{ marginTop: "10px" }}>
-          {
-            // TODO: Display unassigned tickets with "Pick Up" button
-          }
-          <p>Unassigned tickets will appear here...</p>
+          {showUnassigned && unassignedTickets && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                  <th>Station ID</th>
+                  <th>Floor</th>
+                  <th>Building</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {unassignedTickets.map((ticket) => (
+                  <tr key={ticket.ticketId}>
+                    <td>{ticket.ticketId}</td>
+                    <td>{ticket.ticketStatus}</td>
+                    <td>{ticket.reportCategory}</td>
+                    <td>{ticket.stationId}</td>
+                    <td>{ticket.floor}</td>
+                    <td>{ticket.buildingName}</td>
+                    <td>
+                      <button onClick={() => handlePickUpTicket(ticket.ticketId)}>
+                        Pick Up
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
     </div>

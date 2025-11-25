@@ -69,4 +69,30 @@ router.get("/count-demotable", async (req, res) => {
   }
 });
 
+router.post("/maintenance-ticket", async (req, res) => {
+  const { reportId, stationId, reportCategory } = req.body;
+  
+  const result = await appService.createMaintenanceTicket(
+    reportId,
+    stationId,
+    reportCategory
+  );
+  if (result.success) {
+    res.json(result);
+  } else {
+    res.status(500).json(result);
+  }
+});
+
+router.get("/maintenance-tickets/assigned/:techId", async (req, res) => {
+  const { techId } = req.params;
+  const tableContent = await appService.fetchAssignedMaintenanceTickets(techId);
+  res.json(tableContent);
+});
+
+router.get("/maintenance-tickets/unassigned", async (req, res) => {
+  const tableContent = await appService.fetchUnassignedMaintenanceTickets();
+  res.json(tableContent);
+});
+
 module.exports = router;
