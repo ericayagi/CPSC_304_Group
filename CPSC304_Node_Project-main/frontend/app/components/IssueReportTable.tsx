@@ -9,7 +9,7 @@ interface IssueReport {
 
 interface IssueReportTableProps {
   data: IssueReport[] | null;
-  onCreateTicket: (reportId: number) => void;
+  onCreateTicket: (reportId: number, stationId: number, reportCategory: string) => void;
 }
 
 export default function IssueReportTable({ data, onCreateTicket }: IssueReportTableProps) {
@@ -38,7 +38,7 @@ export default function IssueReportTable({ data, onCreateTicket }: IssueReportTa
                 <td>{report.floor}</td>
                 <td>{report.buildingName}</td>
                 <td>
-                  <button onClick={() => onCreateTicket(report.reportId)}>
+                  <button onClick={() => onCreateTicket(report.reportId, report.stationId, report.reportCategory)}>
                     Create Ticket
                   </button>
                 </td>
