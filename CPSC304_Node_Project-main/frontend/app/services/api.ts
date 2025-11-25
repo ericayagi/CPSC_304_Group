@@ -31,4 +31,17 @@ export async function createTicket(reportId: number, stationId: number, reportCa
     return response.json();
 }
 
+export const getAssignedTickets = async (techId: number) => {
+  const response = await fetch(`${API_BASE_URL}/maintenance-tickets/assigned/${techId}`, {
+    method: "GET",
+  });
+  return response.json();
+};
+
+export const getUnassignedTickets = async () => {
+  const response = await fetch(`${API_BASE_URL}/maintenance-tickets/unassigned`, {
+    method: "GET",
+  });
+  return response.json();
+};
 
