@@ -3,6 +3,9 @@ import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import { checkDbConnection, getStationData } from "../services/api";
 import StationTable from "../components/StationTable";
+import ReportIssue from "./regular_user_views/report_issue";
+import FindStations from "./regular_user_views/find_stations";
+import IssueReports from "./technician_views/issue_reports";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -14,6 +17,7 @@ export function meta({}: Route.MetaArgs) {
 export default function User() {
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
   const [stationData, setStationData] = useState<any[] | null>(null);
+  const [activeView, setActiveView] = useState<string>("issue_reports");
 
   useEffect(() => {
     const initializeConnection = async () => {
@@ -43,15 +47,45 @@ export default function User() {
   return (
     <div className="user-dashboard">
       <Link to="/">← Back to profile selection</Link>
-      <h1>Welcome</h1>
+      <h1>User Dashboard</h1>
       <section>
-        <h2>Database Status</h2>
-        <p>{dbStatus}</p>
+        <p>Database Status: {dbStatus}</p>
+        <div style={{ marginBottom: "20px" }}>
+        <button 
+          onClick={() => setActiveView("find_stations")}
+          style={{ fontWeight: activeView === "find_stations" ? "bold" : "normal" }}
+        >
+          Find Stations
+        </button>
+        <button 
+          onClick={() => setActiveView("report_issue")}
+          style={{ fontWeight: activeView === "report_issue" ? "bold" : "normal" }}
+        >
+          Report Issue
+        </button>
+        <button 
+          onClick={() => setActiveView("env_data")}
+          style={{ fontWeight: activeView === "env_data" ? "bold" : "normal" }}
+        >
+          Environmental Data
+        </button>
+        <button 
+          onClick={() => setActiveView("station_details")}
+          style={{ fontWeight: activeView === "station_details" ? "bold" : "normal" }}
+        >
+          Station Details
+        </button>
+      </div>
       </section>
       <section>
-        <h2>Station Data</h2>
-        <StationTable stationData={stationData} />
+        <div>
+              {activeView === "find_stations" && <FindStations />}
+              {activeView === "report_issue" && <IssueReports />}
+              {activeView === "env_data" && < StationTable stationData={null}/>}
+              {activeView === "station_details" && <StationTable stationData={null} />}
+            </div>
       </section>
+
     </div>
   );
 }
