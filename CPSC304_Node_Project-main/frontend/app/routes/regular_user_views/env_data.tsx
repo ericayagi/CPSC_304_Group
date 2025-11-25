@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SensorTable from "~/components/SensorTable";
 
 export default function EnvData() {
     const [searchType, setSearchType] = useState("id");
@@ -25,7 +26,7 @@ export default function EnvData() {
       <button onClick={loadEnvData}>Load Environment Data</button>
 
           <div>
-        {/* aggregate table */}
+        <SensorTable sensorData={envData} />
           </div>
 
         </div>
