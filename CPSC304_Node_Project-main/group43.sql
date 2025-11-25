@@ -5,6 +5,13 @@ BEGIN
 END;
 /
 
+DROP sequence test_seq;
+DROP SEQUENCE ticket_seq;
+
+
+CREATE SEQUENCE ticket_seq START WITH 1005 INCREMENT BY 1;
+CREATE SEQUENCE test_seq START WITH 106 INCREMENT BY 1;
+
 CREATE TABLE CAMPUSAREA (
   areaID   INTEGER PRIMARY KEY,
   areaName VARCHAR2(40) UNIQUE NOT NULL
@@ -146,7 +153,6 @@ CREATE TABLE Performs (
   FOREIGN KEY (techID)            REFERENCES TECHNICIAN(techID) ON DELETE CASCADE
 );
 
-
 -- CAMPUSAREA
 INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (10, 'Nerds');
 INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (12, 'Super Nerds');
@@ -256,6 +262,8 @@ INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEsca
 VALUES ('No water',      'Moderate', 2, 'N');
 INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
 VALUES ('Sensor defect', 'Moderate', 2, 'N');
+INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
+VALUES ('Water quality concern', 'High', 4, 'Y');
 
 -- ISSUE_REPORT_MAIN
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
@@ -330,7 +338,7 @@ VALUES (1003, 'DELAY',      NULL,                2,      3);
 
 INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
 VALUES (1004, 'COMPLETED',  
-        DATE '2024-12-16',   3,        2);
+        DATE '2024-12-16',   3,         2);
 
 
 
