@@ -120,21 +120,25 @@ CREATE TABLE SENSOR (
 );
 
 CREATE TABLE MAINTENANCE_TICKET (
-  ticketID    INTEGER PRIMARY KEY,
-  ticketStatus VARCHAR2(20) NOT NULL,
-  serviceDate DATE,
-  techID      INTEGER,
-  stationID   INTEGER NOT NULL,
-  FOREIGN KEY (ticketStatus) REFERENCES MAINTENANCE_STATUS(ticketStatus),
-  FOREIGN KEY (serviceDate)  REFERENCES MAINTENANCE_SERVICE(serviceDate) ON DELETE SET NULL,
-  FOREIGN KEY (techID)       REFERENCES TECHNICIAN(techID),
-  FOREIGN KEY (stationID)    REFERENCES STATION(stationID)
+  ticketID       INTEGER PRIMARY KEY,
+  ticketStatus   VARCHAR2(20) NOT NULL,
+  reportCategory VARCHAR2(30),
+  serviceDate    DATE,
+  techID         INTEGER,
+  stationID      INTEGER NOT NULL,
+  reportID       INTEGER,      
+  FOREIGN KEY (ticketStatus)     REFERENCES MAINTENANCE_STATUS(ticketStatus),
+  FOREIGN KEY (reportCategory)   REFERENCES REPORT_METRICS(reportCategory),
+  FOREIGN KEY (serviceDate)      REFERENCES MAINTENANCE_SERVICE(serviceDate) ON DELETE SET NULL,
+  FOREIGN KEY (techID)           REFERENCES TECHNICIAN(techID),
+  FOREIGN KEY (stationID)        REFERENCES STATION(stationID),
+  FOREIGN KEY (reportID)   REFERENCES ISSUE_REPORT_MAIN(reportID) ON DELETE SET NULL
 );
 
 CREATE TABLE WATER_QUALITY_TEST_MAIN (
   testID            INTEGER,
   stationID         INTEGER NOT NULL,
-  waterQualityResult VARCHAR2(40) NOT NULL,
+  waterQualityResult VARCHAR2(40),
   dateCollected     DATE NOT NULL,
   testType          VARCHAR2(20) NOT NULL,
   PRIMARY KEY (testID, stationID),
@@ -323,22 +327,21 @@ INSERT INTO Performs (testID, stationID, techID) VALUES (103, 3, 4);
 INSERT INTO Performs (testID, stationID, techID) VALUES (104, 4, 5);
 INSERT INTO Performs (testID, stationID, techID) VALUES (105, 5, 3);
 
--- MAINTENANCE_TICKET (NULLs correct; statuses match; serviceDate exists)
-INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
-VALUES (1000, 'NEW',        NULL,                NULL,   1);
+-- MAINTENANCE_TICKET (updated with reportCategory)
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (1000, 'NEW', 'Leak', NULL, NULL, 1);
 
-INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
-VALUES (1001, 'IN_PROGRESS', NULL,                1,      4);
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (1001, 'IN_PROGRESS', 'Button stuck', NULL, 1, 4);
 
-INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
-VALUES (1002, 'STALE',        NULL,                4,      10);
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (1002, 'STALE', 'Sensor defect', NULL, 4, 10);
 
-INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
-VALUES (1003, 'DELAY',      NULL,                2,      3);
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (1003, 'DELAY', 'Broken spout', NULL, 2, 3);
 
-INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, serviceDate,       techID, stationID)
-VALUES (1004, 'COMPLETED',  
-        DATE '2024-12-16',   3,         2);
+INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (1004, 'COMPLETED', 'No water', DATE '2024-12-16', 3, 2);
 
 
 
