@@ -6,6 +6,7 @@ import StationTable from "../components/StationTable";
 import ReportIssue from "./regular_user_views/report_issue";
 import FindStations from "./regular_user_views/find_stations";
 import IssueReports from "./technician_views/issue_reports";
+import EnvData from "./regular_user_views/env_data";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -80,8 +81,8 @@ export default function User() {
       <section>
         <div>
               {activeView === "find_stations" && <FindStations />}
-              {activeView === "report_issue" && <IssueReports />}
-              {activeView === "env_data" && < StationTable stationData={null}/>}
+              {activeView === "report_issue" && <ReportIssue />}
+              {activeView === "env_data" && < EnvData />}
               {activeView === "station_details" && <StationTable stationData={null} />}
             </div>
       </section>
