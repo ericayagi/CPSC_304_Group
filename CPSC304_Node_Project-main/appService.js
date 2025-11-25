@@ -72,15 +72,37 @@ async function testOracleConnection() {
   });
 }
 
-
 async function fetchStationTableFromDb() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT * FROM STATION");
-    return result.rows;
-  }).catch(() => {
-    return [];
-  });
-}
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+        `SELECT 
+          s.STATIONID,
+          s.FLOOR, 
+          s.INSTALLDATE,
+          s.STATUS,
+          s.MODEL,
+          b.BUILDINGNAME
+        FROM Station s, Building b
+        WHERE s.buildingid = b.buildingid`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+      
+      const transformedData = result.rows.map(row => ({
+        id: row.STATIONID,
+        floor: row.FLOOR,
+        installDate: row.INSTALLDATE,
+        status: row.STATUS,
+        model: row.MODEL,
+        buildingName: row.BUILDINGNAME
+      }));
+      
+      return { data: transformedData };
+    }).catch((err) => {
+        console.error("Error fetching station data:", err);
+        return { data: [] };
+      });
+  }
 
 async function fetchIssueReportForStationTableFromDb() {
   return await withOracleDB(async (connection) => {
@@ -88,12 +110,24 @@ async function fetchIssueReportForStationTableFromDb() {
       `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, s.floor, b.buildingname 
       FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
       WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid AND s.status = 'issue'
-      ORDER BY irm.reportDate
-    `);
-    return result.rows;
+      ORDER BY irm.reportDate`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    const transformedData = result.rows.map(row => ({
+      reportId: Number(row.REPORTID),
+      reportDate: row.REPORTDATE,
+      reportCategory: row.REPORTCATEGORY,
+      stationId: Number(row.STATIONID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME
+    }));
+    
+    return { data: transformedData };
   }).catch((err) => {
     console.error("Error fetching issue reports:", err);
-    return [];
+    return { data: [] };
   });
 }
 
@@ -157,9 +191,5 @@ async function countDemotable() {
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
-  initiateDemotable,
-  insertDemotable,
-  updateNameDemotable,
-  countDemotable,
   fetchIssueReportForStationTableFromDb,
 };

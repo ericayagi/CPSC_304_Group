@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { getIssueReports } from "../../services/api";
+import IssueReportTable from "../../components/IssueReportTable";
+
+interface IssueReport {
+  reportId: number;
+  reportDate: string;
+  reportCategory: string;
+  stationId: number;
+  floor: string;
+  buildingName: string;
+}
 
 export default function IssueReports() {
-  const [issueReportData, setIssueReportData] = useState<any[] | null>(null);
+  const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
 
   const loadIssueReports = async () => {
@@ -19,7 +29,7 @@ export default function IssueReports() {
     }
   };
 
-  const handleCreateTicket = (reportId: string) => {
+  const handleCreateTicket = (reportId: number) => {
     // TODO: Implement create maintenance ticket logic by clicking on open issue report 
   };
 
@@ -34,41 +44,10 @@ export default function IssueReports() {
       {showReports && (
         <>
           <h3>Open Issue Reports</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Report ID</th>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Station ID</th>
-                <th>Floor</th>
-                <th>Building</th>
-              </tr>
-            </thead>
-            <tbody>
-              {issueReportData && issueReportData.length > 0 ? (
-                issueReportData.map((s: any) => (
-                  <tr key={s}>
-                    <td>{s[0]}</td>
-                    <td>{s[1]}</td>
-                    <td>{s[2]}</td>
-                    <td>{s[3]}</td>
-                    <td>{s[4]}</td>
-                    <td>{s[5]}</td>
-                    <td>
-                      <button onClick={() => handleCreateTicket(s[0])}>
-                        Create Ticket
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6}>No data available</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <IssueReportTable 
+            data={issueReportData} 
+            onCreateTicket={handleCreateTicket} 
+          />
         </>
       )}
     </div>
