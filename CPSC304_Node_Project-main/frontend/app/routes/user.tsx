@@ -2,6 +2,7 @@ import type { Route } from "./+types/user";
 import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import { checkDbConnection, getStationData } from "../services/api";
+import StationTable from "../components/StationTable";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -10,7 +11,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export default function User() {
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
   const [stationData, setStationData] = useState<any[] | null>(null);
 
@@ -20,7 +21,7 @@ export default function Home() {
         const data = await checkDbConnection();
         setDbStatus(data.message || "Connected successfully");
       } catch (error) {
-        console.log(error);
+        console.error("Database connection error:", error);
         setDbStatus("Failed to connect to database");
       }
     };
@@ -30,8 +31,8 @@ export default function Home() {
         const data = await getStationData();
         setStationData(data.data);
       } catch (error) {
-        console.log(error);
-        setDbStatus("Failed to connect to database");
+        console.error("Failed to fetch station data:", error);
+        setDbStatus("Failed to fetch station data");
       }
     };
 
@@ -40,39 +41,17 @@ export default function Home() {
   }, []);
 
   return (
-    <div>
+    <div className="user-dashboard">
       <Link to="/">← Back to profile selection</Link>
       <h1>Welcome</h1>
-      <p>Database Status: {dbStatus}</p>
-      <p>Station table data</p>
-      <table>
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>floor</th>
-            <th>install date</th>
-            <th>status</th>
-            <th>model</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stationData && stationData.length > 0 ? (
-            stationData.map((s: any) => (
-              <tr key={s}>
-                <td>{s[0]}</td>
-                <td>{s[1]}</td>
-                <td>{s[2]}</td>
-                <td>{s[3]}</td>
-                <td>{s[4]}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={5}>No station data available</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      <section>
+        <h2>Database Status</h2>
+        <p>{dbStatus}</p>
+      </section>
+      <section>
+        <h2>Station Data</h2>
+        <StationTable stationData={stationData} />
+      </section>
     </div>
   );
 }
