@@ -84,5 +84,15 @@ router.post("/maintenance-ticket", async (req, res) => {
   }
 });
 
+router.get("/maintenance-tickets/assigned/:techId", async (req, res) => {
+  const { techId } = req.params;
+  const tableContent = await appService.fetchAssignedMaintenanceTickets(techId);
+  res.json(tableContent);
+});
+
+router.get("/maintenance-tickets/unassigned", async (req, res) => {
+  const tableContent = await appService.fetchUnassignedMaintenanceTickets();
+  res.json(tableContent);
+});
 
 module.exports = router;
