@@ -5,8 +5,8 @@ import { checkDbConnection, getStationData } from "../services/api";
 import StationTable from "../components/StationTable";
 import ReportIssue from "./regular_user_views/report_issue";
 import FindStations from "./regular_user_views/find_stations";
-import IssueReports from "./technician_views/issue_reports";
 import EnvData from "./regular_user_views/env_data";
+import StationDetails from "./regular_user_views/station_details";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -83,7 +83,7 @@ export default function User() {
               {activeView === "find_stations" && <FindStations />}
               {activeView === "report_issue" && <ReportIssue />}
               {activeView === "env_data" && < EnvData />}
-              {activeView === "station_details" && <StationTable stationData={null} />}
+              {activeView === "station_details" && <StationDetails />}
             </div>
       </section>
 
