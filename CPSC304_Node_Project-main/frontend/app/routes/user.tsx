@@ -1,12 +1,15 @@
 import type { Route } from "./+types/user";
 import { Link } from "react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { checkDbConnection, getStationData } from "../services/api";
 import StationTable from "../components/StationTable";
 import ReportIssue from "./regular_user_views/report_issue";
 import FindStations from "./regular_user_views/find_stations";
 import EnvData from "./regular_user_views/env_data";
 import StationDetails from "./regular_user_views/station_details";
+import { UserContext } from "../UserContext";
+import { useNavigate } from "react-router";
+
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -16,6 +19,18 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function User() {
+  const { user } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  // --- protect route ---
+  useEffect(() => {
+    if (!user) {
+      navigate("/");
+    } else if (user.role !== "user") {
+      navigate("/technician");
+    }
+  }, [user, navigate]);
+
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
   const [stationData, setStationData] = useState<any[] | null>(null);
   const [activeView, setActiveView] = useState<string>("issue_reports");
