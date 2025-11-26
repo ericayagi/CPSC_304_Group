@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getIssueReports, createTicket } from "../../services/api";
 import IssueReportTable from "../../components/IssueReportTable";
 
@@ -16,28 +16,19 @@ export default function IssueReports() {
     null
   );
   const [showReports, setShowReports] = useState<boolean>(false);
-  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
-
-  useEffect(() => {
-    if (showReports) {
-      const fetchReports = async () => {
-        try {
-          const data = await getIssueReports();
-          setIssueReportData(data.data);
-        } catch (error) {
-          console.error("Error fetching issue reports:", error);
-        }
-      };
-      fetchReports();
-    }
-  }, [showReports, refreshTrigger]);
 
   const loadIssueReports = async () => {
     if (showReports) {
       setShowReports(false);
       return;
     }
-    setShowReports(true);
+    try {
+      const data = await getIssueReports();
+      setIssueReportData(data.data);
+      setShowReports(true);
+    } catch (error) {
+      console.error("Error fetching issue reports:", error);
+    }
   };
 
   const handleCreateTicket = async (
@@ -47,11 +38,12 @@ export default function IssueReports() {
   ) => {
     try {
       const result = await createTicket(reportId, stationId, reportCategory);
-      if (result.success) {
-        setRefreshTrigger(prev => prev + 1);
+      if (result.success && showReports) {
+        const data = await getIssueReports();
+        setIssueReportData(data.data);
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error creating ticket:", error);
     }
   };
 
