@@ -54,7 +54,7 @@ export default function FindStations() {
       <h2>Find Water Stations</h2>
       <p>Search for water stations using the filters below</p>
 
-      <div className="filterContainer">
+      <div className="filterContainer1">
         <label htmlFor="">Campus Area</label>
         <select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
           <option value="all">All</option>
@@ -64,6 +64,15 @@ export default function FindStations() {
           <option value="West Campus">West Campus</option>
           </select>
 
+          <label htmlFor="">Station Type</label>
+        <select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
+          <option value="all">All</option>
+          <option value="North Campus">Bottle Filler</option>
+          <option value="South Campus">Fountain</option>
+          </select>
+   
+          </div>
+    <div className="filterContainer2">
           <label htmlFor="">Building</label>
         <select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
           <option value="all">All</option>
@@ -81,13 +90,7 @@ export default function FindStations() {
           <option value="East Campus">Floor 3</option>
           <option value="West Campus">Floor 4</option>
           </select>
-
-          <label htmlFor="">Station Type</label>
-        <select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
-          <option value="all">All</option>
-          <option value="North Campus">Bottle Filler</option>
-          <option value="South Campus">Fountain</option>
-          </select>
+          
       </div>
 
       <button onClick={loadStations}>Search Stations</button>
