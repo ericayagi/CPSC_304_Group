@@ -218,6 +218,42 @@ async function fetchUnassignedMaintenanceTickets() {
   });
 }
 
+async function loginOrCreate(name, isTech, phone) {
+  return await withOracleDB(async (connection) => {
+    if (!isTech) {
+      // Look for existing user
+      const result = await connection.execute(
+        `SELECT userID, userName FROM USERS WHERE userName = :name`,
+        { name },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      if (result.rows.length > 0) {
+        return { role: "user", id: result.rows[0].USERID, name };
+      }
+
+      // Create new user
+      await connection.execute(
+        `INSERT INTO USERS (userID, userName, userType)
+         VALUES (test_seq.NEXTVAL, :name, 'student')`,
+        { name },
+        { autoCommit: true }
+      );
+
+      // Fetch new user
+      const newUser = await connection.execute(
+        `SELECT userID FROM USERS WHERE userName = :name`,
+        { name },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      return { role: "user", id: newUser.rows[0].USERID, name };
+    }
+
+    // Technician branch handled later
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -225,4 +261,5 @@ module.exports = {
   createMaintenanceTicket,
   fetchAssignedMaintenanceTickets,
   fetchUnassignedMaintenanceTickets,
+  loginOrCreate,
 };
