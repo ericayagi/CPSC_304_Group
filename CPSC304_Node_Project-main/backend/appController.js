@@ -25,6 +25,18 @@ router.get("/issue_report", async (req, res) => {
   res.json(tableContent);
 });
 
+router.post("/login", async (req, res) => {
+  const { name, isTech, phone } = req.body;
+
+  try {
+    const user = await appService.loginOrCreate(name, isTech, phone);
+    res.json(user);
+  } catch (err) {
+    console.error("Login error", err);
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
 // router.post("/initiate-demotable", async (req, res) => {
 //   const initiateResult = await appService.initiateDemotable();
 //   if (initiateResult) {
