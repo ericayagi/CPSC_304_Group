@@ -95,4 +95,18 @@ router.get("/maintenance-tickets/unassigned", async (req, res) => {
   res.json(tableContent);
 });
 
+router.post("/pickup-ticket", async (req, res) => {
+    const { ticketId, techId } = req.body;
+  
+    const result = await appService.pickupMaintenanceTicket(
+      ticketId,
+      techId
+    );
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
+
 module.exports = router;
