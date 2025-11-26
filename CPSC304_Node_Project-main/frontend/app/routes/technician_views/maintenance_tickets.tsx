@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getAssignedTickets, getUnassignedTickets } from "../../services/api";
+import { getAssignedTickets, getUnassignedTickets, pickupTicket } from "../../services/api";
 
 interface MaintenanceTicket {
   ticketId: number;
@@ -46,8 +46,20 @@ export default function MaintenanceTickets() {
     }
   };
 
-  const handlePickUpTicket = (ticketId: number) => {
-    // TODO: Implement pick up ticket logic by assigning self to ticket and updating the databse
+  const handlePickUpTicket = async (ticketId: number) => {
+    try {
+      await pickupTicket(ticketId, techId);
+      if (showUnassigned) {
+        const unassignedData = await getUnassignedTickets();
+        setUnassignedTickets(unassignedData.data);
+      }
+      if (showAssigned) {
+        const assignedData = await getAssignedTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
