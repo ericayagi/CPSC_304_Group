@@ -25,7 +25,7 @@ export default function User() {
   // --- protect route ---
   useEffect(() => {
     if (!user) {
-      navigate("/");
+      navigate("/login-user");
     } else if (user.role !== "user") {
       navigate("/technician");
     }
@@ -64,6 +64,9 @@ export default function User() {
     <div className="user-dashboard">
       <Link to="/">← Back to profile selection</Link>
       <h1>User Dashboard</h1>
+
+      {user && <p>Logged in as: {user.name}</p>}
+
       <section>
         <p>Database Status: {dbStatus}</p>
         <div style={{ marginBottom: "20px" }}>
