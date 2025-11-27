@@ -17,7 +17,7 @@ export default function Landing() {
         <Link to="/login-user">
           <button>I am a regular user</button>
         </Link>
-        <Link to="/technician">
+        <Link to="/login-tech">
           <button>I am a technician</button>
         </Link>
       </div>
