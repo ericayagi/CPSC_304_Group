@@ -10,7 +10,7 @@ interface IssueReport {
     userID: number;
   }
 
-export default function ReportIssue() {
+export default function ReportIssue({userId}: { userId: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
   

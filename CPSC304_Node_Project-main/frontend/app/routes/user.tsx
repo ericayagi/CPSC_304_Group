@@ -25,7 +25,7 @@ export default function User() {
   // --- protect route ---
   useEffect(() => {
     if (!user) {
-      navigate("/login-user");
+      navigate("/");
     } else if (user.role !== "user") {
       navigate("/technician");
     }
@@ -99,8 +99,8 @@ export default function User() {
       <section>
         <div>
               {activeView === "find_stations" && <FindStations />}
-              {activeView === "report_issue" && <ReportIssue />}
-              {activeView === "env_data" && < EnvData />}
+              {activeView === "report_issue" && user && <ReportIssue userId={user.id}/>}
+              {activeView === "env_data" && < EnvData/>}
               {activeView === "station_details" && <StationDetails />}
             </div>
       </section>
