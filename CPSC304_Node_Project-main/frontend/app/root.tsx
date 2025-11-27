@@ -8,7 +8,7 @@ import {
 } from "react-router";
 
 import { useState, useEffect } from "react";
-import { UserContext, type LoggedUser } from "./UserContext";
+import { UserContext, type User, UserProvider } from "./UserContext";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -43,8 +43,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
-  const [user, setUser] = useState<LoggedUser | null>(() => {
+export default function Root() {
+  return (
+    <UserProvider>
+      <App />
+    </UserProvider>
+  );
+}
+
+function App() {
+  const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem("user");
     return saved ? JSON.parse(saved) : null;
   });
