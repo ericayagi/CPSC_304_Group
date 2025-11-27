@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "The sample Node.js project for CPSC304.",
   "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
   "keywords": [],
   "author": {
     "name": "Zoe Yuan"

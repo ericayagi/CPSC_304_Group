@@ -17,10 +17,9 @@ The system promotes sustainability, improves accessibility, and streamlines main
 
 
 ### Instructions how to start up project!
-1. Run locally when in `CPSC304_Node_Project-main` directory `sh ./scripts/mac/db-tunnel.sh` in terminal and leave open after your login (this starts the databse tunneling)
-2. Set up two new tabs in terminal (one for backend, one for frontend) 
-3. Backend tab cd into `CPSC304_Node_Project-main`
-5. Frontend tab cd into `CPSC304_Node_Project-main/frontend`
-6. In backend terminal run `node server.js`
-7. In frontend terminal tab run `npm run build` (sorta is like Makefile so if there's nothing new no need) followed by `npm run dev` 
-8. If anything goes wrong check if you're connecting to the correct port, check if you're in the right directories, verify your personal .env file
+1. Open three terminal tabs in VSCode or actual terminal. (rename if you like so you can keep track: db-tunneling, frontend, backend)
+2. For the db-tunneling terminal cd into `backend` and run `sh ./scripts/mac/db-tunnel.sh` and leave open after you login (this starts the databse tunneling)
+3. Backend tab cd into `backend` and run `npm start` (this runs the server.js node)
+4. Frontend tab cd into `frontend` and run `npm run dev`
+5. If new dependencies were added don't forget to run `npm install` in each frontend and backend terminal tabs 
+6. If anything goes wrong check if you're connecting to the correct port, check if you're in the right directories, verify your personal .env file, check if you have the sql file in your oracle database

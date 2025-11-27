@@ -139,13 +139,13 @@ async function createMaintenanceTicket(reportId, stationId, reportCategory) {
     return await withOracleDB(async (connection) => {
       await connection.execute(
         `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
-         VALUES (ticket_seq.NEXTVAL, 'NEW', :1, NULL, NULL, :2, :0)`,
+         VALUES (ticket_seq.NEXTVAL, 'NEW', :reportCategory, NULL, NULL, :stationId, :reportID)`,
         [reportCategory, stationId, reportId],
         { autoCommit: false }
       );
       
       await connection.execute(
-        `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :1`,
+        `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :stationId`,
         [stationId],
         { autoCommit: false }
       );
@@ -218,6 +218,58 @@ async function fetchUnassignedMaintenanceTickets() {
   });
 }
 
+async function loginOrCreate(name, isTech, phone) {
+  return await withOracleDB(async (connection) => {
+    if (!isTech) {
+      // Look for existing user
+      const result = await connection.execute(
+        `SELECT userID, userName FROM USERS WHERE userName = :name`,
+        { name },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      if (result.rows.length > 0) {
+        return { role: "user", id: result.rows[0].USERID, name };
+      }
+
+      // Create new user
+      await connection.execute(
+        `INSERT INTO USERS (userID, userName, userType)
+         VALUES (test_seq.NEXTVAL, :name, 'student')`,
+        { name },
+        { autoCommit: true }
+      );
+
+      // Fetch new user
+      const newUser = await connection.execute(
+        `SELECT userID FROM USERS WHERE userName = :name`,
+        { name },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      return { role: "user", id: newUser.rows[0].USERID, name };
+    }
+
+    // Technician branch handled later
+  });
+}
+async function pickupMaintenanceTicket(ticketId, techId) {
+    return await withOracleDB(async (connection) => {
+      await connection.execute(
+        `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId WHERE ticketID = :ticketId`,
+        { ticketId, techId },
+        { autoCommit: false }
+      );
+      
+      await connection.commit();
+      return { success: true };
+    }).catch((err) => {
+      console.error("Error picking up maintenance ticket:", err);
+      return { success: false, error: err.message };
+    });
+  }
+
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -225,4 +277,6 @@ module.exports = {
   createMaintenanceTicket,
   fetchAssignedMaintenanceTickets,
   fetchUnassignedMaintenanceTickets,
+  loginOrCreate,
+  pickupMaintenanceTicket
 };
