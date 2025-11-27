@@ -256,7 +256,7 @@ async function loginOrCreate(name, isTech, phone) {
 async function pickupMaintenanceTicket(ticketId, techId) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
-      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId WHERE ticketID = :ticketId`,
+      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId, serviceDate = NULL WHERE ticketID = :ticketId`,
       { ticketId, techId },
       { autoCommit: false }
     );
