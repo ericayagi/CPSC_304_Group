@@ -7,6 +7,9 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { useState, useEffect } from "react";
+import { UserContext, type LoggedUser } from "./UserContext";
+
 import type { Route } from "./+types/root";
 import "./app.css";
 export const links: Route.LinksFunction = () => [
@@ -41,7 +44,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const [user, setUser] = useState<LoggedUser | null>(() => {
+    const saved = localStorage.getItem("user");
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  useEffect(() => {
+    if (user) localStorage.setItem("user", JSON.stringify(user));
+    else localStorage.removeItem("user");
+  }, [user]);
+
+  return (
+    <UserContext.Provider value={{ user, setUser }}>
+      <Outlet />
+    </UserContext.Provider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

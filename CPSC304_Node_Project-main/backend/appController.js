@@ -25,49 +25,61 @@ router.get("/issue_report", async (req, res) => {
   res.json(tableContent);
 });
 
-router.post("/initiate-demotable", async (req, res) => {
-  const initiateResult = await appService.initiateDemotable();
-  if (initiateResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
+router.post("/login", async (req, res) => {
+  const { name, isTech, phone } = req.body;
+
+  try {
+    const user = await appService.loginOrCreate(name, isTech, phone);
+    res.json(user);
+  } catch (err) {
+    console.error("Login error", err);
+    res.status(500).json({ error: "Login failed" });
   }
 });
 
-router.post("/insert-demotable", async (req, res) => {
-  const { id, name } = req.body;
-  const insertResult = await appService.insertDemotable(id, name);
-  if (insertResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
+// router.post("/initiate-demotable", async (req, res) => {
+//   const initiateResult = await appService.initiateDemotable();
+//   if (initiateResult) {
+//     res.json({ success: true });
+//   } else {
+//     res.status(500).json({ success: false });
+//   }
+// });
 
-router.post("/update-name-demotable", async (req, res) => {
-  const { oldName, newName } = req.body;
-  const updateResult = await appService.updateNameDemotable(oldName, newName);
-  if (updateResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
+// router.post("/insert-demotable", async (req, res) => {
+//   const { id, name } = req.body;
+//   const insertResult = await appService.insertDemotable(id, name);
+//   if (insertResult) {
+//     res.json({ success: true });
+//   } else {
+//     res.status(500).json({ success: false });
+//   }
+// });
 
-router.get("/count-demotable", async (req, res) => {
-  const tableCount = await appService.countDemotable();
-  if (tableCount >= 0) {
-    res.json({
-      success: true,
-      count: tableCount,
-    });
-  } else {
-    res.status(500).json({
-      success: false,
-      count: tableCount,
-    });
-  }
-});
+// router.post("/update-name-demotable", async (req, res) => {
+//   const { oldName, newName } = req.body;
+//   const updateResult = await appService.updateNameDemotable(oldName, newName);
+//   if (updateResult) {
+//     res.json({ success: true });
+//   } else {
+//     res.status(500).json({ success: false });
+//   }
+// });
+
+// router.get("/count-demotable", async (req, res) => {
+//   const tableCount = await appService.countDemotable();
+//   if (tableCount >= 0) {
+//     res.json({
+//       success: true,
+//       count: tableCount,
+//     });
+//   } else {
+//     res.status(500).json({
+//       success: false,
+//       count: tableCount,
+//     });
+//   }
+// });
 
 router.post("/maintenance-ticket", async (req, res) => {
   const { reportId, stationId, reportCategory } = req.body;
@@ -94,5 +106,43 @@ router.get("/maintenance-tickets/unassigned", async (req, res) => {
   const tableContent = await appService.fetchUnassignedMaintenanceTickets();
   res.json(tableContent);
 });
+
+router.post("/pickup-ticket", async (req, res) => {
+    const { ticketId, techId } = req.body;
+  
+    const result = await appService.pickupMaintenanceTicket(
+      ticketId,
+      techId
+    );
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
+
+  router.post("/unpickup-ticket", async (req, res) => {
+    const { ticketId } = req.body;
+  
+    const result = await appService.unpickupMaintenanceTicket(ticketId);
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
+
+  router.post("/close-ticket", async (req, res) => {
+    const { ticketId } = req.body;
+  
+    const result = await appService.closeMaintenanceTicket(
+      ticketId
+    );
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
 
 module.exports = router;

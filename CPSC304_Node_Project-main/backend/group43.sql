@@ -2,15 +2,18 @@ BEGIN
   FOR t IN (SELECT table_name FROM user_tables) LOOP
     EXECUTE IMMEDIATE 'DROP TABLE "'||t.table_name||'" CASCADE CONSTRAINTS PURGE';
   END LOOP;
+
+  FOR s in (SELECT sequence_name FROM user_sequences) LOOP
+    EXECUTE IMMEDIATE 'DROP SEQUENCE ' ||s.sequence_name;
+  END LOOP;
+
 END;
 /
 
-DROP sequence test_seq;
-DROP SEQUENCE ticket_seq;
-
-
 CREATE SEQUENCE ticket_seq START WITH 1005 INCREMENT BY 1;
 CREATE SEQUENCE test_seq START WITH 106 INCREMENT BY 1;
+CREATE SEQUENCE user_seq START WITH 1006 INCREMENT BY 1;
+CREATE SEQUENCE tech_seq START WITH 6 INCREMENT BY 1;
 
 CREATE TABLE CAMPUSAREA (
   areaID   INTEGER PRIMARY KEY,
@@ -126,13 +129,13 @@ CREATE TABLE MAINTENANCE_TICKET (
   serviceDate    DATE,
   techID         INTEGER,
   stationID      INTEGER NOT NULL,
-  reportID       INTEGER,      
+  reportID       INTEGER UNIQUE,      
   FOREIGN KEY (ticketStatus)     REFERENCES MAINTENANCE_STATUS(ticketStatus),
   FOREIGN KEY (reportCategory)   REFERENCES REPORT_METRICS(reportCategory),
   FOREIGN KEY (serviceDate)      REFERENCES MAINTENANCE_SERVICE(serviceDate) ON DELETE SET NULL,
-  FOREIGN KEY (techID)           REFERENCES TECHNICIAN(techID),
+  FOREIGN KEY (techID)           REFERENCES TECHNICIAN(techID) ON DELETE SET NULL,
   FOREIGN KEY (stationID)        REFERENCES STATION(stationID),
-  FOREIGN KEY (reportID)   REFERENCES ISSUE_REPORT_MAIN(reportID) ON DELETE SET NULL
+  FOREIGN KEY (reportID)   REFERENCES ISSUE_REPORT_MAIN(reportID) ON DELETE CASCADE
 );
 
 CREATE TABLE WATER_QUALITY_TEST_MAIN (
@@ -183,7 +186,7 @@ INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
 VALUES (1, '1st', DATE '2021-01-02', 'issue', 'special', 100);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (2, '2nd', DATE '2020-03-02', 'ok',  'extra', 200);
+VALUES (2, '2nd', DATE '2020-03-02', 'operational',  'extra', 200);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
 VALUES (3, '3rd', DATE '2023-12-23', 'issue', 'regular', 300);
@@ -192,19 +195,19 @@ INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
 VALUES (4, '1st', DATE '2019-11-20', 'issue', 'special', 201);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (5, '2nd', DATE '2024-08-30', 'ok', 'regular', 201);
+VALUES (5, '2nd', DATE '2024-08-30', 'operational', 'regular', 201);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (6, '4th', DATE '2019-11-20', 'ok', 'special', 401);
+VALUES (6, '4th', DATE '2019-11-20', 'operational', 'special', 401);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (7, '2nd', DATE '2021-01-02', 'ok', 'regular', 204);
+VALUES (7, '2nd', DATE '2021-01-02', 'operational', 'regular', 204);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (8, '4th', DATE '2020-01-02', 'ok', 'extra', 403);
+VALUES (8, '4th', DATE '2020-01-02', 'operational', 'extra', 403);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (9, '3rd', DATE '2023-04-23', 'ok', 'regular', 303);
+VALUES (9, '3rd', DATE '2023-04-23', 'operational', 'regular', 303);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
 VALUES (10, '1st', DATE '2024-08-30', 'in-maintenance', 'regular', 101);

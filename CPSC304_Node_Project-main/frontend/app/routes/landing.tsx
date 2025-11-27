@@ -14,10 +14,10 @@ export default function Landing() {
       <h1>Choose your profile</h1>
       <p>Select the option that matches you:</p>
       <div>
-        <Link to="/user">
+        <Link to="/login-user">
           <button>I am a regular user</button>
         </Link>
-        <Link to="/technician">
+        <Link to="/login-tech">
           <button>I am a technician</button>
         </Link>
       </div>
