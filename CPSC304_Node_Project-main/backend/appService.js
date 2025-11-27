@@ -220,6 +220,7 @@ async function fetchUnassignedMaintenanceTickets() {
 
 async function loginOrCreate(name, isTech, phone) {
   return await withOracleDB(async (connection) => {
+    // --- regular user branch ---
     if (!isTech) {
       // Look for existing user
       const result = await connection.execute(
@@ -229,13 +230,13 @@ async function loginOrCreate(name, isTech, phone) {
       );
 
       if (result.rows.length > 0) {
-        return { role: "user", id: result.rows[0].USERID, name };
+        return { role: "user", id: result.rows[0].USERID, name, isNew: false, };
       }
 
       // Create new user
       await connection.execute(
         `INSERT INTO USERS (userID, userName, userType)
-         VALUES (test_seq.NEXTVAL, :name, 'student')`,
+         VALUES (user_seq.NEXTVAL, :name, 'student')`,
         { name },
         { autoCommit: true }
       );
@@ -247,10 +248,49 @@ async function loginOrCreate(name, isTech, phone) {
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
 
-      return { role: "user", id: newUser.rows[0].USERID, name };
+      return { role: "user", id: newUser.rows[0].USERID, name, isNew: true, };
     }
 
-    // Technician branch handled later
+    // --- technician branch ---
+    const result = await connection.execute(
+      `SELECT techID, techName, phone FROM TECHNICIAN WHERE techName = :name`,
+      { name },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    if (result.rows.length > 0) {
+      return {
+        role: "tech",
+        id: result.rows[0].TECHID,
+        name,
+        phone: result.rows[0].PHONE,
+        isNew: false,
+      };
+    }
+
+    // Generate a fake phone number (7-digit)
+    const fakePhone = String(Math.floor(1000000 + Math.random() * 9000000));
+
+    await connection.execute(
+      `INSERT INTO TECHNICIAN (techID, techName, phone)
+       VALUES (tech_seq.NEXTVAL, :name, :phone)`,
+      { name, phone: fakePhone },
+      { autoCommit: true }
+    );
+
+    const newTech = await connection.execute(
+      `SELECT techID, phone FROM TECHNICIAN WHERE techName = :name`,
+      { name },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    return {
+      role: "tech",
+      id: newTech.rows[0].TECHID,
+      name,
+      phone: newTech.rows[0].PHONE,
+      isNew: true,
+    };
   });
 }
 
