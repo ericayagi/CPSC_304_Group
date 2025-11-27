@@ -22,53 +22,71 @@ export const getStationData = async () => {
   return response.json();
 };
 
-export async function createTicket(reportId: number, stationId: number, reportCategory: string) {
-    const response = await fetch(`${API_BASE_URL}/maintenance-ticket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reportId, stationId, reportCategory })
-    });
-    return response.json();
+export async function createTicket(
+  reportId: number,
+  stationId: number,
+  reportCategory: string
+) {
+  const response = await fetch(`${API_BASE_URL}/maintenance-ticket`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reportId, stationId, reportCategory }),
+  });
+  return response.json();
 }
 
 export const getAssignedTickets = async (techId: number) => {
-  const response = await fetch(`${API_BASE_URL}/maintenance-tickets/assigned/${techId}`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/maintenance-tickets/assigned/${techId}`,
+    {
+      method: "GET",
+    }
+  );
   return response.json();
 };
 
 export const getUnassignedTickets = async () => {
-  const response = await fetch(`${API_BASE_URL}/maintenance-tickets/unassigned`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/maintenance-tickets/unassigned`,
+    {
+      method: "GET",
+    }
+  );
   return response.json();
 };
 
-
 export async function pickupTicket(ticketId: number, techId: number) {
-    const response = await fetch(`${API_BASE_URL}/pickup-ticket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticketId, techId })
-    });
-    return response.json();
+  const response = await fetch(`${API_BASE_URL}/pickup-ticket`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ticketId, techId }),
+  });
+  return response.json();
 }
 
 export async function unpickupTicket(ticketId: number) {
-    const response = await fetch(`${API_BASE_URL}/unpickup-ticket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticketId })
-    });
-    return response.json();
+  const response = await fetch(`${API_BASE_URL}/unpickup-ticket`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ticketId }),
+  });
+  return response.json();
 }
 
 export async function closeTicket(ticketId: number) {
-    const response = await fetch(`${API_BASE_URL}/close-ticket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticketId })
-    });
-    return response.json();
+  const response = await fetch(`${API_BASE_URL}/close-ticket`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ticketId }),
+  });
+  return response.json();
+}
+
+export async function loginUser(name: string, isTech: boolean) {
+  const res = await fetch(`${API_BASE_URL}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, isTech }),
+  });
+  return res.json();
 }
