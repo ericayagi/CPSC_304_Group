@@ -15,6 +15,20 @@ export const getIssueReports = async () => {
   return response.json();
 };
 
+export const createIssueReport = async (reportCategory: string, stationID: number) => {
+    const response = await fetch(`${API_BASE_URL}/issue_report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reportCategory, stationID })
+    });
+    
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create issue report');
+    }
+    return response.json();
+};
+
 export const getStationData = async () => {
   const response = await fetch(`${API_BASE_URL}/station`, {
     method: "GET",
