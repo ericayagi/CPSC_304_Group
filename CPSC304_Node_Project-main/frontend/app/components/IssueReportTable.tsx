@@ -12,6 +12,10 @@ interface IssueReportTableProps {
   onCreateTicket: (reportId: number, stationId: number, reportCategory: string) => void;
 }
 
+const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-CA');
+  };
+
 export default function IssueReportTable({ data, onCreateTicket }: IssueReportTableProps) {
   return (
     <div className="issue-report-table-container">
@@ -32,7 +36,7 @@ export default function IssueReportTable({ data, onCreateTicket }: IssueReportTa
             data.map((report) => (
               <tr key={report.reportId}>
                 <td>{report.reportId}</td>
-                <td>{report.reportDate}</td>
+                <td>{formatDate(report.reportDate)}</td>
                 <td>{report.reportCategory}</td>
                 <td>{report.stationId}</td>
                 <td>{report.floor}</td>
