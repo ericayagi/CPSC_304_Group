@@ -73,9 +73,9 @@ async function testOracleConnection() {
 }
 
 async function fetchStationTableFromDb() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-        `SELECT 
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT 
           s.STATIONID,
           s.FLOOR, 
           s.INSTALLDATE,
@@ -84,25 +84,25 @@ async function fetchStationTableFromDb() {
           b.BUILDINGNAME
         FROM Station s, Building b
         WHERE s.buildingid = b.buildingid`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-      
-      const transformedData = result.rows.map(row => ({
-        id: row.STATIONID,
-        floor: row.FLOOR,
-        installDate: row.INSTALLDATE,
-        status: row.STATUS,
-        model: row.MODEL,
-        buildingName: row.BUILDINGNAME
-      }));
-      
-      return { data: transformedData };
-    }).catch((err) => {
-        console.error("Error fetching station data:", err);
-        return { data: [] };
-      });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      id: row.STATIONID,
+      floor: row.FLOOR,
+      installDate: row.INSTALLDATE,
+      status: row.STATUS,
+      model: row.MODEL,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching station data:", err);
+    return { data: [] };
+  });
+}
 
 async function fetchIssueReportForStationTableFromDb() {
   return await withOracleDB(async (connection) => {
@@ -118,16 +118,16 @@ async function fetchIssueReportForStationTableFromDb() {
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
-    const transformedData = result.rows.map(row => ({
+
+    const transformedData = result.rows.map((row) => ({
       reportId: Number(row.REPORTID),
       reportDate: row.REPORTDATE,
       reportCategory: row.REPORTCATEGORY,
       stationId: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME
+      buildingName: row.BUILDINGNAME,
     }));
-    
+
     return { data: transformedData };
   }).catch((err) => {
     console.error("Error fetching issue reports:", err);
@@ -136,27 +136,27 @@ async function fetchIssueReportForStationTableFromDb() {
 }
 
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
-    return await withOracleDB(async (connection) => {
-      await connection.execute(
-        `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
-         VALUES (ticket_seq.NEXTVAL, 'NEW', :1, NULL, NULL, :2, :0)`,
-        [reportCategory, stationId, reportId],
-        { autoCommit: false }
-      );
-      
-      await connection.execute(
-        `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :1`,
-        [stationId],
-        { autoCommit: false }
-      );
-      
-      await connection.commit();
-      return { success: true };
-    }).catch((err) => {
-      console.error("Error creating maintenance ticket:", err);
-      return { success: false, error: err.message };
-    });
-  }
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
+         VALUES (ticket_seq.NEXTVAL, 'NEW', :reportCategory, NULL, NULL, :stationId, :reportID)`,
+      [reportCategory, stationId, reportId],
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :stationId`,
+      [stationId],
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error creating maintenance ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
 
 async function fetchAssignedMaintenanceTickets(techId) {
   return await withOracleDB(async (connection) => {
@@ -170,17 +170,17 @@ async function fetchAssignedMaintenanceTickets(techId) {
       { techId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
-    const transformedData = result.rows.map(row => ({
+
+    const transformedData = result.rows.map((row) => ({
       ticketId: Number(row.TICKETID),
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
       stationId: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME
+      buildingName: row.BUILDINGNAME,
     }));
-    
+
     return { data: transformedData };
   }).catch((err) => {
     console.error("Error fetching assigned tickets:", err);
@@ -200,17 +200,17 @@ async function fetchUnassignedMaintenanceTickets() {
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
-    const transformedData = result.rows.map(row => ({
+
+    const transformedData = result.rows.map((row) => ({
       ticketId: Number(row.TICKETID),
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
       stationId: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME
+      buildingName: row.BUILDINGNAME,
     }));
-    
+
     return { data: transformedData };
   }).catch((err) => {
     console.error("Error fetching unassigned tickets:", err);
@@ -293,6 +293,64 @@ async function loginOrCreate(name, isTech, phone) {
     };
   });
 }
+async function pickupMaintenanceTicket(ticketId, techId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId WHERE ticketID = :ticketId`,
+      { ticketId, techId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error picking up maintenance ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+async function unpickupMaintenanceTicket(ticketId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'NEW', techID = NULL WHERE ticketID = :ticketId`,
+      { ticketId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error unpicking up maintenance ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+async function closeMaintenanceTicket(ticketId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `INSERT INTO MAINTENANCE_SERVICE (serviceDate, annualInspect)
+       SELECT TRUNC(SYSDATE), ADD_MONTHS(TRUNC(SYSDATE), 12)
+       FROM DUAL
+       WHERE NOT EXISTS (
+         SELECT 1 FROM MAINTENANCE_SERVICE WHERE serviceDate = TRUNC(SYSDATE)
+       )`,
+      [],
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'COMPLETED', serviceDate = TRUNC(SYSDATE) WHERE ticketID = :ticketId`,
+      { ticketId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error closing maintenance ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
 
 module.exports = {
   testOracleConnection,
@@ -302,4 +360,7 @@ module.exports = {
   fetchAssignedMaintenanceTickets,
   fetchUnassignedMaintenanceTickets,
   loginOrCreate,
+  pickupMaintenanceTicket,
+  unpickupMaintenanceTicket,
+  closeMaintenanceTicket,
 };
