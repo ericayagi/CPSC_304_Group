@@ -18,6 +18,9 @@ export default function LoginUser() {
 
     const data = await res.json();
     if (res.ok) {
+      if (data.isNew) {
+        alert("New user profile created.");
+        }
       setUser(data);
       navigate("/user");
     } else {
