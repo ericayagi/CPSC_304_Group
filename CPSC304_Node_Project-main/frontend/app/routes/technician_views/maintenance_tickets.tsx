@@ -11,12 +11,11 @@ interface MaintenanceTicket {
   buildingName: string;
 }
 
-export default function MaintenanceTickets() {
+export default function MaintenanceTickets({ techId }: { techId: number }) {
   const [assignedTickets, setAssignedTickets] = useState<MaintenanceTicket[] | null>(null);
   const [unassignedTickets, setUnassignedTickets] = useState<MaintenanceTicket[] | null>(null);
   const [showAssigned, setShowAssigned] = useState<boolean>(false);
   const [showUnassigned, setShowUnassigned] = useState<boolean>(false);
-  const techId = 1; // TODO: Get from authentication/session
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "Not performed";
