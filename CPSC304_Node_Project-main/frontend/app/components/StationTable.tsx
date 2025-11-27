@@ -11,6 +11,10 @@ interface StationTableProps {
   stationData: Station[] | null;
 }
 
+const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-CA');
+  };
+
 export default function StationTable({ stationData }: StationTableProps) {
   return (
     <div className="station-table-container">
@@ -31,7 +35,7 @@ export default function StationTable({ stationData }: StationTableProps) {
               <tr key={station.id}>
                 <td>{station.id}</td>
                 <td>{station.floor}</td>
-                <td>{station.installDate}</td>
+                <td>{formatDate(station.installDate)}</td>
                 <td>{station.status}</td>
                 <td>{station.model}</td>
                 <td>{station.buildingName}</td>

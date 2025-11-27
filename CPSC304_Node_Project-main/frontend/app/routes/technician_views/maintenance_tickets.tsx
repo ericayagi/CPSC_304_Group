@@ -18,6 +18,11 @@ export default function MaintenanceTickets() {
   const [showUnassigned, setShowUnassigned] = useState<boolean>(false);
   const techId = 1; // TODO: Get from authentication/session
 
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "Not performed";
+    return new Date(dateString).toLocaleDateString();
+  };
+
   const loadAssignedTickets = async () => {
     if (showAssigned) {
       setShowAssigned(false);
@@ -79,7 +84,7 @@ export default function MaintenanceTickets() {
                     <td>{ticket.ticketId}</td>
                     <td>{ticket.ticketStatus}</td>
                     <td>{ticket.reportCategory}</td>
-                    <td>{ticket.serviceDate || "Not performed"}</td>
+                    <td>{formatDate(ticket.serviceDate)}</td>
                     <td>{ticket.stationId}</td>
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
