@@ -135,6 +135,22 @@ async function fetchIssueReportForStationTableFromDb() {
   });
 }
 
+async function createIssueReport(reportCategory, stationID, userID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+        `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
+         VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
+        [ reportCategory, userID, stationID ],
+        { autoCommit: true }
+        );
+
+        return { success: true };
+    }).catch((err) => {
+        console.error("Error creating issue report:", err);
+        return { success: false, error: err.message };
+    });
+}
+
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -363,4 +379,5 @@ module.exports = {
   pickupMaintenanceTicket,
   unpickupMaintenanceTicket,
   closeMaintenanceTicket,
+  createIssueReport,
 };

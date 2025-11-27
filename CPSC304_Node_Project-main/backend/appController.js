@@ -25,6 +25,22 @@ router.get("/issue_report", async (req, res) => {
   res.json(tableContent);
 });
 
+router.post("/issue_report", async (req, res) => {
+    const {reportCategory, stationID } = req.body;
+
+    if (!reportCategory || !stationID ) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const result = await appService.createIssueReport(reportCategory, stationID, 1003);
+
+    if (result.success) {
+        res.status(201).json({ message: "Issue report created successfully"});
+    } else {
+        res.status(500).json({ error: "Failed to create issue report" });
+    }
+});
+
 router.post("/login", async (req, res) => {
   const { name, isTech, phone } = req.body;
 
