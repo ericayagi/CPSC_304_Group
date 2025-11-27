@@ -121,4 +121,28 @@ router.post("/pickup-ticket", async (req, res) => {
     }
   });
 
+  router.post("/unpickup-ticket", async (req, res) => {
+    const { ticketId } = req.body;
+  
+    const result = await appService.unpickupMaintenanceTicket(ticketId);
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
+
+  router.post("/close-ticket", async (req, res) => {
+    const { ticketId } = req.body;
+  
+    const result = await appService.closeMaintenanceTicket(
+      ticketId
+    );
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json(result);
+    }
+  });
+
 module.exports = router;

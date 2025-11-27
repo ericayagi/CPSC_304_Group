@@ -54,3 +54,21 @@ export async function pickupTicket(ticketId: number, techId: number) {
     });
     return response.json();
 }
+
+export async function unpickupTicket(ticketId: number) {
+    const response = await fetch(`${API_BASE_URL}/unpickup-ticket`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticketId })
+    });
+    return response.json();
+}
+
+export async function closeTicket(ticketId: number) {
+    const response = await fetch(`${API_BASE_URL}/close-ticket`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticketId })
+    });
+    return response.json();
+}

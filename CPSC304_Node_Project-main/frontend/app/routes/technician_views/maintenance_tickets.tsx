@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getAssignedTickets, getUnassignedTickets, pickupTicket } from "../../services/api";
+import { getAssignedTickets, getUnassignedTickets, pickupTicket, unpickupTicket, closeTicket } from "../../services/api";
 
 interface MaintenanceTicket {
   ticketId: number;
@@ -63,7 +63,35 @@ export default function MaintenanceTickets() {
         setAssignedTickets(assignedData.data);
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error pickup up ticket:", error);
+    }
+  };
+
+  const handleUnpickUpTicket = async (ticketId: number) => {
+    try {
+      await unpickupTicket(ticketId);
+      if (showAssigned) {
+        const assignedData = await getAssignedTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+      if (showUnassigned) {
+        const unassignedData = await getUnassignedTickets();
+        setUnassignedTickets(unassignedData.data);
+      }
+    } catch (error) {
+      console.error("Error unpicking up ticket:", error);
+    }
+  };
+
+  const handleCloseTicket = async (ticketId: number) => {
+    try {
+      await closeTicket(ticketId);
+      if (showAssigned) {
+        const assignedData = await getAssignedTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+    } catch (error) {
+      console.error("Error closing ticket:", error);
     }
   };
 
@@ -71,12 +99,12 @@ export default function MaintenanceTickets() {
     <div>
       <h2>Maintenance Tickets</h2>
 
-      <section style={{ marginBottom: "30px" }}>
+      <section>
         <h3>My Assigned Tickets</h3>
         <button onClick={loadAssignedTickets}>
           {showAssigned ? "Hide" : "Load"} My Tickets
         </button>
-        <div style={{ marginTop: "10px" }}>
+        <div>
           {showAssigned && assignedTickets && (
             <table>
               <thead>
@@ -88,6 +116,7 @@ export default function MaintenanceTickets() {
                   <th>Station ID</th>
                   <th>Floor</th>
                   <th>Building</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,6 +129,15 @@ export default function MaintenanceTickets() {
                     <td>{ticket.stationId}</td>
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
+                    <td>
+                      <button 
+                        onClick={() => handleUnpickUpTicket(ticket.ticketId)}>
+                        Unpick Up
+                      </button>
+                      <button onClick={() => handleCloseTicket(ticket.ticketId)}>
+                        Close
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -108,12 +146,12 @@ export default function MaintenanceTickets() {
         </div>
       </section>
 
-      <section style={{ marginBottom: "30px" }}>
+      <section>
         <h3>Unassigned Tickets</h3>
         <button onClick={loadUnassignedTickets}>
           {showUnassigned ? "Hide" : "Load"} Available Tickets
         </button>
-        <div style={{ marginTop: "10px" }}>
+        <div>
           {showUnassigned && unassignedTickets && (
             <table>
               <thead>
