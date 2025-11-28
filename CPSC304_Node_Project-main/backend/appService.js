@@ -167,8 +167,23 @@ async function fetchIssueReportForUser(userId) {
 
 async function createIssueReport(reportCategory, stationID, userID) {
     return await withOracleDB(async (connection) => {
-      // If it's a water quality concern, create a water test instead
+      // If it's a water quality concern, create ONLY a water test 
       if (reportCategory === "Water quality concern") {
+        // Check if a water test already exists for this station today
+        const existingTest = await connection.execute(
+          `SELECT testID FROM WATER_QUALITY_TEST_MAIN
+           WHERE stationID = :stationId AND dateCollected = TRUNC(SYSDATE)`,
+          { stationId: stationID },
+          { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        if (existingTest.rows.length > 0) {
+          return { 
+            success: false, 
+            error: "A water quality test already exists for this station today." 
+          };
+        }
+
         const testType = pickRandomWaterTestType();
   
         await connection.execute(
@@ -193,9 +208,16 @@ async function createIssueReport(reportCategory, stationID, userID) {
         `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
            VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
         [reportCategory, userID, stationID],
-        { autoCommit: true }
+        { autoCommit: false }
       );
-  
+
+      await connection.execute(
+        `UPDATE STATION SET status = 'issue' WHERE stationID = :stationId`,
+        { stationId: stationID },
+        { autoCommit: false }
+      );
+
+      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error creating issue report:", err);
@@ -912,10 +934,9 @@ async function fetchAssignedWaterTickets(techId) {
         `INSERT INTO Performs (testID, stationID, techID)
          VALUES (:testId, :stationId, :techId)`,
         { testId, stationId, techId },
-        { autoCommit: false }
+        { autoCommit: true }
       );
   
-      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error picking up water ticket:", err);
@@ -928,9 +949,9 @@ async function fetchAssignedWaterTickets(techId) {
       await connection.execute(
         `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationId`,
         { testId, stationId },
-        { autoCommit: false }
+        { autoCommit: true }
       );
-      await connection.commit();
+      
       return { success: true };
     }).catch((err) => {
       console.error("Error unpicking water ticket:", err);
@@ -973,6 +994,16 @@ async function fetchAssignedWaterTickets(techId) {
         ? "Y"
         : "N";
       const resultString = String(resultValue);
+
+      await connection.execute(
+        `INSERT INTO WATER_RESULT (waterQualityResult, inRange)
+         SELECT :resultString, :inRangeFlag FROM DUAL
+         WHERE NOT EXISTS (
+           SELECT 1 FROM WATER_RESULT WHERE waterQualityResult = :resultString
+         )`,
+        { resultString, inRangeFlag },
+        { autoCommit: false }
+      );
   
       await connection.execute(
         `UPDATE WATER_QUALITY_TEST_MAIN
