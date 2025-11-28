@@ -831,7 +831,7 @@ function computeWaterResultInRange(testType, numericResult) {
     case "lead":
       return numericResult < 0.015;
     case "bacteria":
-      return numericResult = 0;
+      return (numericResult = 0);
     case "chlorine":
       return numericResult <= 4;
     default:
@@ -887,6 +887,32 @@ async function closeWaterTicket(testId, stationId, resultValue) {
   });
 }
 
+async function getTechsAllAreas() {
+  const sql = `
+    SELECT t.techID AS "techID",
+           t.techName AS "techName"
+    FROM TECHNICIAN t
+    WHERE NOT EXISTS (
+      SELECT ca.areaID
+      FROM CAMPUSAREA ca
+      MINUS
+      SELECT DISTINCT b.areaID
+      FROM MAINTENANCE_TICKET mt
+      JOIN STATION s ON mt.stationID = s.stationID
+      JOIN BUILDING b ON s.buildingID = b.buildingID
+      WHERE mt.techID = t.techID
+    )
+    ORDER BY t.techID
+  `;
+
+  return await withOracleDB(async (conn) => {
+    const result = await conn.execute(sql, [], {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+    return result.rows || [];
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -917,4 +943,5 @@ module.exports = {
   unpickupWaterTicket,
   closeWaterTicket,
   fetchIssueReportForUser,
+  getTechsAllAreas,
 };
