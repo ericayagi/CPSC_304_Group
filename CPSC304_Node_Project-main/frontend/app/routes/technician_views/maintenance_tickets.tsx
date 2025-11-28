@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { getAssignedTickets, getUnassignedTickets, pickupTicket, unpickupTicket, closeTicket } from "../../services/api";
+import {
+  getAssignedTickets,
+  getUnassignedTickets,
+  pickupTicket,
+  unpickupTicket,
+  closeTicket,
+  getCompletedTickets,
+} from "../../services/api";
 
 interface MaintenanceTicket {
   ticketId: number;
@@ -12,10 +19,16 @@ interface MaintenanceTicket {
 }
 
 export default function MaintenanceTickets({ techId }: { techId: number }) {
-  const [assignedTickets, setAssignedTickets] = useState<MaintenanceTicket[] | null>(null);
-  const [unassignedTickets, setUnassignedTickets] = useState<MaintenanceTicket[] | null>(null);
+  const [assignedTickets, setAssignedTickets] = useState<
+    MaintenanceTicket[] | null
+  >(null);
+  const [unassignedTickets, setUnassignedTickets] = useState<
+    MaintenanceTicket[] | null
+  >(null);
   const [showAssigned, setShowAssigned] = useState<boolean>(false);
   const [showUnassigned, setShowUnassigned] = useState<boolean>(false);
+  const [showCompleted, setShowCompleted] = useState<boolean>(false);
+  const [completedTickets, setCompletedTickets] = useState<MaintenanceTicket[] | null>(null);
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "Not performed";
@@ -89,14 +102,66 @@ export default function MaintenanceTickets({ techId }: { techId: number }) {
         const assignedData = await getAssignedTickets(techId);
         setAssignedTickets(assignedData.data);
       }
+      if (showCompleted) {
+        const completedData = await getCompletedTickets(techId);
+        setCompletedTickets(completedData.data);
+      }
     } catch (error) {
       console.error("Error closing ticket:", error);
     }
   };
 
+  const loadCompletedTickets = async () => {
+    if (showCompleted) {
+        setShowCompleted(false);
+        return;
+      }
+      try {
+        const data = await getCompletedTickets(techId);
+        setCompletedTickets(data.data);
+        setShowCompleted(true);
+      } catch (error) {
+        console.error("Error displaying completed tickets:", error);
+      }
+  };
+
   return (
     <div>
       <h2>Maintenance Tickets</h2>
+      <section>
+        <h3>My Completed Tickets</h3>
+        <button onClick={loadCompletedTickets}>
+          {showCompleted ? "Hide" : "Load"} My Completed Tickets
+        </button>
+        <div>
+          {showCompleted && completedTickets && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                  <th>Service Date</th>
+                  <th>Station ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {completedTickets.map((ticket) => (
+                  <tr key={ticket.ticketId}>
+                    <td>{ticket.ticketId}</td>
+                    <td>{ticket.ticketStatus}</td>
+                    <td>{ticket.reportCategory}</td>
+                    <td>{formatDate(ticket.serviceDate)}</td>
+                    <td>{ticket.stationId}</td>
+                    <td>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
 
       <section>
         <h3>My Assigned Tickets</h3>
@@ -129,11 +194,14 @@ export default function MaintenanceTickets({ techId }: { techId: number }) {
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
                     <td>
-                      <button 
-                        onClick={() => handleUnpickUpTicket(ticket.ticketId)}>
+                      <button
+                        onClick={() => handleUnpickUpTicket(ticket.ticketId)}
+                      >
                         Unpick Up
                       </button>
-                      <button onClick={() => handleCloseTicket(ticket.ticketId)}>
+                      <button
+                        onClick={() => handleCloseTicket(ticket.ticketId)}
+                      >
                         Close
                       </button>
                     </td>
@@ -174,7 +242,9 @@ export default function MaintenanceTickets({ techId }: { techId: number }) {
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
                     <td>
-                      <button onClick={() => handlePickUpTicket(ticket.ticketId)}>
+                      <button
+                        onClick={() => handlePickUpTicket(ticket.ticketId)}
+                      >
                         Pick Up
                       </button>
                     </td>
