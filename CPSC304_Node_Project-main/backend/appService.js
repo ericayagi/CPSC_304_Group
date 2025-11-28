@@ -659,6 +659,14 @@ async function projectStations(selectedFields) {
   });
 }
 
+const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
+
+function pickRandomWaterTestType() {
+  const index = Math.floor(Math.random() * WATER_TEST_TYPES.length);
+  return WATER_TEST_TYPES[index];
+}
+
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
