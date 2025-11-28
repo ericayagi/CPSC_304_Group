@@ -929,7 +929,6 @@ module.exports = {
   countAssignedTickets,
   countUnassignedTickets,
   projectStations,
-  createWaterTestTicket,
   fetchAssignedWaterTickets,
   fetchUnassignedWaterTickets,
   pickupWaterTicket,
