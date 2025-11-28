@@ -698,6 +698,69 @@ async function createWaterTestTicket(reportId, stationId, techId) {
   });
 }
 
+async function fetchAssignedWaterTickets(techId) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
+       FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b, Performs p 
+       WHERE w.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND p.testID = w.testID
+       AND p.stationID = w.stationID
+       AND p.techID = :techId
+       AND w.waterQualityResult IS NULL
+       ORDER BY w.testID`,
+      { techId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      testId: Number(row.TESTID),
+      stationId: Number(row.STATIONID),
+      testType: row.TESTTYPE,
+      dateCollected: row.DATECOLLECTED,
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching assigned water tickets:", err);
+    return { data: [] };
+  });
+}
+
+async function fetchUnassignedWaterTickets() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
+       FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b, Performs p 
+       WHERE w.stationID = s.stationID 
+       AND s.buildingID = b.buildingID
+       AND p.testID = w.testID
+       AND p.stationID = w.stationID
+       AND p.techID = NULL
+       ORDER BY w.testID`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      testId: Number(row.TESTID),
+      stationId: Number(row.STATIONID),
+      testType: row.TESTTYPE,
+      dateCollected: row.DATECOLLECTED,
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching unassigned water tickets:", err);
+    return { data: [] };
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -722,4 +785,6 @@ module.exports = {
   countUnassignedTickets,
   projectStations,
   createWaterTestTicket,
+  fetchAssignedWaterTickets,
+  fetchUnassignedWaterTickets,
 };
