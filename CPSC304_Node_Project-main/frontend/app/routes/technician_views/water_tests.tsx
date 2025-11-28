@@ -27,7 +27,7 @@ export default function WaterTests({ techId }: { techId: number }) {
   const [showUnassigned, setShowUnassigned] = useState<boolean>(false);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-CA');
+    return new Date(dateString).toLocaleDateString("en-CA");
   };
 
   const loadAssignedTickets = async () => {
@@ -58,18 +58,73 @@ export default function WaterTests({ techId }: { techId: number }) {
     }
   };
 
-
-  const handlePickUpTicket = async (testId: number, stationId: number) => {
-    // TODO implement pickup logic 
+  const handlePickUpTicket = async (
+    testId: number,
+    stationId: number,
+    techId: number
+  ) => {
+    try {
+      await pickupWaterTicket(testId, stationId, techId);
+      if (showUnassigned) {
+        const unassignedData = await getUnassignedWaterTickets();
+        setUnassignedTickets(unassignedData.data);
+      }
+      if (showAssigned) {
+        const assignedData = await getAssignedWaterTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+    } catch (error) {
+      console.error("Error pickup up ticket:", error);
+    }
   };
 
   const handleUnpickUpTicket = async (testId: number, stationId: number) => {
-    // TODO implement unpickup logic
+    try {
+      await unpickupWaterTicket(testId, stationId);
+      if (showAssigned) {
+        const assignedData = await getAssignedWaterTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+      if (showUnassigned) {
+        const unassignedData = await getUnassignedWaterTickets();
+        setUnassignedTickets(unassignedData.data);
+      }
+    } catch (error) {
+      console.error("Error unpicking up ticket:", error);
+    }
   };
 
   const handleCloseTicket = async (testId: number, stationId: number) => {
     const result = prompt("Enter the water quality test result:");
-    // TODO implement closing ticket with entering actual result 
+    if (result === null) {
+      alert("Please enter some result.");
+      return;
+    }
+
+    const numericResult = Number(result);
+    if (Number.isNaN(numericResult)) {
+      alert("Please enter a numeric result.");
+      return;
+    }
+
+    try {
+      const response = await closeWaterTicket(testId, stationId, numericResult);
+      
+      if (response.success) {
+        if (response.inRange === "Y") {
+          alert("Water test passed! Station is operational.");
+        } else {
+          alert("Water test FAILED! Station has been taken out of service until issue is resolved.");
+        }
+      }
+      
+      if (showAssigned) {
+        const assignedData = await getAssignedWaterTickets(techId);
+        setAssignedTickets(assignedData.data);
+      }
+    } catch (error) {
+      console.error("Error closing water ticket:", error);
+    }
   };
 
   // copied same format from maint tickets
@@ -160,7 +215,11 @@ export default function WaterTests({ techId }: { techId: number }) {
                     <td>
                       <button
                         onClick={() =>
-                          handlePickUpTicket(ticket.testId, ticket.stationId)
+                          handlePickUpTicket(
+                            ticket.testId,
+                            ticket.stationId,
+                            techId
+                          )
                         }
                       >
                         Pick Up
