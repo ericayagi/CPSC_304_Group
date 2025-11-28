@@ -1,11 +1,13 @@
 import { Link } from "react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import type { Route } from "./+types/technician";
 import { checkDbConnection } from "../services/api";
 import IssueReports from "./technician_views/issue_reports";
 import MaintenanceTickets from "./technician_views/maintenance_tickets";
 import Metrics from "./technician_views/metrics";
 import LocateStations from "./technician_views/locate_stations";
+import { UserContext } from "../UserContext";
+import { useNavigate } from "react-router";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -15,6 +17,18 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Technician() {
+  const { user } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  // --- protect route ---
+  useEffect(() => {
+    if (!user) {
+      navigate("/");
+    } else if (user.role !== "tech") {
+      navigate("/user");
+    }
+  }, [user, navigate]);
+
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
   const [activeView, setActiveView] = useState<string>("issue_reports");
 
@@ -35,32 +49,45 @@ export default function Technician() {
   return (
     <div>
       <Link to="/">← Back to profile selection</Link>
-      
       <h1>Technician Dashboard</h1>
+      {user && (
+        <div>
+          <p>Logged in as: {user.name}</p>
+          <p>Tech ID: {user.id}</p>
+        </div>
+      )}
+
       <p>Database Status: {dbStatus}</p>
 
       <div style={{ marginBottom: "20px" }}>
-        <button 
+        <button
           onClick={() => setActiveView("issue_reports")}
-          style={{ fontWeight: activeView === "issue_reports" ? "bold" : "normal" }}
+          style={{
+            fontWeight: activeView === "issue_reports" ? "bold" : "normal",
+          }}
         >
           Issue Reports
         </button>
-        <button 
+        <button
           onClick={() => setActiveView("maintenance_tickets")}
-          style={{ fontWeight: activeView === "maintenance_tickets" ? "bold" : "normal" }}
+          style={{
+            fontWeight:
+              activeView === "maintenance_tickets" ? "bold" : "normal",
+          }}
         >
           Maintenance Tickets
         </button>
-        <button 
+        <button
           onClick={() => setActiveView("metrics")}
           style={{ fontWeight: activeView === "metrics" ? "bold" : "normal" }}
         >
           Metrics
         </button>
-        <button 
+        <button
           onClick={() => setActiveView("locate_stations")}
-          style={{ fontWeight: activeView === "locate_stations" ? "bold" : "normal" }}
+          style={{
+            fontWeight: activeView === "locate_stations" ? "bold" : "normal",
+          }}
         >
           Locate Stations
         </button>
@@ -68,8 +95,8 @@ export default function Technician() {
 
       <div>
         {activeView === "issue_reports" && <IssueReports />}
-        {activeView === "maintenance_tickets" && <MaintenanceTickets />}
-        {activeView === "metrics" && <Metrics />}
+        {activeView === "maintenance_tickets" && user && <MaintenanceTickets techId={user.id} />}
+        {activeView === "metrics" && user && <Metrics techId={user.id} />}
         {activeView === "locate_stations" && <LocateStations />}
       </div>
     </div>

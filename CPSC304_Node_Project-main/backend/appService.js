@@ -135,6 +135,22 @@ async function fetchIssueReportForStationTableFromDb() {
   });
 }
 
+async function createIssueReport(reportCategory, stationID, userID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+        `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
+         VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
+        [ reportCategory, userID, stationID ],
+        { autoCommit: true }
+        );
+
+        return { success: true };
+    }).catch((err) => {
+        console.error("Error creating issue report:", err);
+        return { success: false, error: err.message };
+    });
+}
+
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -220,6 +236,7 @@ async function fetchUnassignedMaintenanceTickets() {
 
 async function loginOrCreate(name, isTech, phone) {
   return await withOracleDB(async (connection) => {
+    // --- regular user branch ---
     if (!isTech) {
       // Look for existing user
       const result = await connection.execute(
@@ -229,13 +246,13 @@ async function loginOrCreate(name, isTech, phone) {
       );
 
       if (result.rows.length > 0) {
-        return { role: "user", id: result.rows[0].USERID, name };
+        return { role: "user", id: result.rows[0].USERID, name, isNew: false, };
       }
 
       // Create new user
       await connection.execute(
         `INSERT INTO USERS (userID, userName, userType)
-         VALUES (test_seq.NEXTVAL, :name, 'student')`,
+         VALUES (user_seq.NEXTVAL, :name, 'student')`,
         { name },
         { autoCommit: true }
       );
@@ -247,10 +264,49 @@ async function loginOrCreate(name, isTech, phone) {
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
 
-      return { role: "user", id: newUser.rows[0].USERID, name };
+      return { role: "user", id: newUser.rows[0].USERID, name, isNew: true, };
     }
 
-    // Technician branch handled later
+    // --- technician branch ---
+    const result = await connection.execute(
+      `SELECT techID, techName, phone FROM TECHNICIAN WHERE techName = :name`,
+      { name },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    if (result.rows.length > 0) {
+      return {
+        role: "tech",
+        id: result.rows[0].TECHID,
+        name,
+        phone: result.rows[0].PHONE,
+        isNew: false,
+      };
+    }
+
+    // Generate a fake phone number (7-digit)
+    const fakePhone = String(Math.floor(1000000 + Math.random() * 9000000));
+
+    await connection.execute(
+      `INSERT INTO TECHNICIAN (techID, techName, phone)
+       VALUES (tech_seq.NEXTVAL, :name, :phone)`,
+      { name, phone: fakePhone },
+      { autoCommit: true }
+    );
+
+    const newTech = await connection.execute(
+      `SELECT techID, phone FROM TECHNICIAN WHERE techName = :name`,
+      { name },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    return {
+      role: "tech",
+      id: newTech.rows[0].TECHID,
+      name,
+      phone: newTech.rows[0].PHONE,
+      isNew: true,
+    };
   });
 }
 async function pickupMaintenanceTicket(ticketId, techId) {
@@ -312,6 +368,107 @@ async function closeMaintenanceTicket(ticketId) {
   });
 }
 
+async function getAllStations() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+        `SELECT 
+            s.STATIONID as id,
+            ca.areaName as campusArea,
+            CASE
+                WHEN bf.stationID IS NOT NULL THEN 'Bottle Filler'
+                WHEN f.stationID IS NOT NULL THEN 'Fountain'
+                ELSE 'Unknown'
+            END as stationType,
+            s.FLOOR, 
+            TO_CHAR(s.INSTALLDATE, 'YYYY-MM-DD') as installDate,
+            s.STATUS,
+            s.MODEL,
+            b.BUILDINGNAME
+          FROM Station s
+          INNER JOIN Building b
+          INNER JOIN campus_area ca
+          LEFT JOIN StationIsA_BottleFiller bf ON s.stationID = bf.stationID
+          LEFT JOIN StationIsA_Fountain f ON s.stationID = f.stationID
+          WHERE s.buildingid = b.buildingid`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const transformedData = result.rows.map((row) => ({
+            id: row.ID,
+            campusArea: row.CAMPUSAREA,
+            stationType: row.STATIONTYPE,
+            floor: row.FLOOR,
+            installDate: row.INSTALLDATE,
+            status: row.STATUS,
+            model: row.MODEL,
+            buildingName: row.BUILDINGNAME,
+          }));
+    
+          return { data: transformedData };
+        }).catch((err) => {
+          console.error("Error fetching all stations:", err);
+          return { data: [] };
+        });
+}
+async function getCampusAreas() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT ca.areaName
+         FROM CAMPUSAREA ca
+         INNER JOIN BUILDING b ON ca.areaID = b.areaID
+         INNER JOIN STATION s ON b.buildingID = s.buildingID
+         ORDER BY ca.areaName`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      const areas = result.rows.map((row) => row.AREANAME);
+    
+      return { data: areas };
+}).catch((err) => {
+    console.error("Error fetching campus areas:", err);
+    return { data: [] };
+  });
+}
+
+async function getBuildings() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT b.buildingName
+         FROM BUILDING b
+         INNER JOIN STATION s ON b.buildingID = s.buildingID
+         ORDER BY b.buildingName`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const buildings = result.rows.map((row) => row.BUILDINGNAME);
+      return { data: buildings };
+    }).catch((err) => {
+      console.error("Error fetching buildings:", err);
+      return { data: [] };
+    });
+  }
+  
+  async function getFloors() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT floor
+         FROM STATION
+         ORDER BY floor`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const floors = result.rows.map((row) => row.FLOOR);
+      return { data: floors };
+    }).catch((err) => {
+      console.error("Error fetching floors:", err);
+      return { data: [] };
+    });
+  }
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -323,4 +480,9 @@ module.exports = {
   pickupMaintenanceTicket,
   unpickupMaintenanceTicket,
   closeMaintenanceTicket,
+  createIssueReport,
+  getAllStations,
+  getCampusAreas,
+  getBuildings,
+  getFloors,
 };

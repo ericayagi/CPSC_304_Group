@@ -12,9 +12,15 @@ export default function EnvData() {
 
     return (
         <div>
+            <div>
+            <h3>Environmental Impact</h3>
+            <p>These X saved bottles represent approximately x lbs of 
+                plastic waste prevented.</p>
+        </div>
           <h2>Environment Impact Data</h2>
-          <h3>View plastic bottle savings across campus</h3>
+          <p>View plastic bottle savings across campus:</p>
 
+        
 
           <label>Aggregate By:</label>
       <select value={searchType}

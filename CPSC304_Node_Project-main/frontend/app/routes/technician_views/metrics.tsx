@@ -1,10 +1,11 @@
 import { useState } from "react";
 
-export default function Metrics() {
+export default function Metrics({ techId }: { techId: number }) {
   const [metricsData, setMetricsData] = useState<any | null>(null);
 
   const loadMetrics = () => {
-    // TODO: Connect to API to fetch metrics
+    // TODO: Connect to API to fetch metrics for techId
+    console.log("Loading metrics for tech:", techId);
   };
 
   return (

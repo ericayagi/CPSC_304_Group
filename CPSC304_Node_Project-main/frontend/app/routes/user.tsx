@@ -2,7 +2,6 @@ import type { Route } from "./+types/user";
 import { Link } from "react-router";
 import { useState, useEffect, useContext } from "react";
 import { checkDbConnection, getStationData } from "../services/api";
-import StationTable from "../components/StationTable";
 import ReportIssue from "./regular_user_views/report_issue";
 import FindStations from "./regular_user_views/find_stations";
 import EnvData from "./regular_user_views/env_data";
@@ -25,7 +24,7 @@ export default function User() {
   // --- protect route ---
   useEffect(() => {
     if (!user) {
-      navigate("/login-user");
+      navigate("/");
     } else if (user.role !== "user") {
       navigate("/technician");
     }
@@ -99,8 +98,8 @@ export default function User() {
       <section>
         <div>
               {activeView === "find_stations" && <FindStations />}
-              {activeView === "report_issue" && <ReportIssue />}
-              {activeView === "env_data" && < EnvData />}
+              {activeView === "report_issue" && user && <ReportIssue userId={user.id}/>}
+              {activeView === "env_data" && < EnvData/>}
               {activeView === "station_details" && <StationDetails />}
             </div>
       </section>

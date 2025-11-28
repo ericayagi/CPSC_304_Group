@@ -1,6 +1,7 @@
-import { use, useState } from "react";
-import { getIssueReports } from "../../services/api";
+import { useState, useContext } from "react";
+import { getIssueReports, createIssueReport } from "../../services/api";
 import IssueReportTable from "../../components/IssueReportTable";
+import { UserContext } from "../../UserContext";
 
 interface IssueReport {
     reportId: number;
@@ -10,15 +11,14 @@ interface IssueReport {
     userID: number;
   }
 
-export default function ReportIssue() {
+export default function ReportIssue({userId}: { userId: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
-  
+  const { user } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
     reportCategory: "",
     stationID: "",
-    userID: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,40 +50,35 @@ export default function ReportIssue() {
     setIsSubmitting(true);
     setSubmitMessage("");
 
-    if (!formData.reportCategory || !formData.stationID || !formData.userID) {
+    if (!user  || !user.id) {
+        setSubmitMessage("User not logged in.");
+        setIsSubmitting(false);
+        return;
+    }
+
+
+    if (!formData.reportCategory || !formData.stationID) {
         setSubmitMessage("Please fill in all fields.");
         setIsSubmitting(false);
         return;
     }
 
     try {
-        const existingReports = await getIssueReports();
-        const maxID = existingReports.data.length > 0 ?
-            Math.max(...existingReports.data.map((report: IssueReport) => report.reportId)) : 0;
-        const nextReportID = maxID + 1;
-
         const reportData = {
-            reportDate: new Date().toISOString().split('T')[0],
             reportCategory: formData.reportCategory,
             stationID: parseInt(formData.stationID),
-            userID: parseInt(formData.userID),
-            reportID: nextReportID
         };
 
-        const response = await fetch('/api/issue_reports', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(reportData),
-        });
+        await createIssueReport(
+            formData.reportCategory,
+            parseInt(formData.stationID),
+        );
 
-        if (response) {
+        if (reportData) {
             setSubmitMessage("Issue report submitted successfully.");
             setFormData({
                 reportCategory: "",
                 stationID: "",
-                userID: "",
             });
             if (showReports) {
                 loadIssueReports();
@@ -96,6 +91,7 @@ export default function ReportIssue() {
         setIsSubmitting(false);
     }
   };
+  
   return (
     <div>
       <h2>Create New Report</h2>
@@ -108,11 +104,11 @@ export default function ReportIssue() {
             >
               <option value="">Select a category</option>
               <option value="Leak">Leak</option>
-              <option value="No Water">No Water</option>
-              <option value="Low Pressure">Low Pressure</option>
-              <option value="Temperature Issue">Temperature Issue</option>
-              <option value="Broken Dispenser">Broken Dispenser</option>
-              <option value="Other">Other</option>
+              <option value="Button stuck">Button stuck</option>
+              <option value="Broken spout">Broken spout</option>
+              <option value="No water">No water</option>
+              <option value="Sensor defect">Sensor defect</option>
+              <option value="Water quality concern">Water quality concern</option>
             </select>
         </div>
 
@@ -124,15 +120,6 @@ export default function ReportIssue() {
             value={formData.stationID}
             onChange={handleInputChange}
             placeholder="Enter Station ID" />
-        </div>
-
-        <div>
-            <label> User ID </label>
-            <input type="number"
-            name="userID"
-            value={formData.userID}
-            onChange={handleInputChange}
-            placeholder="Enter User ID" />
         </div>
 
         <button
