@@ -368,6 +368,107 @@ async function closeMaintenanceTicket(ticketId) {
   });
 }
 
+async function getAllStations() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+        `SELECT 
+            s.STATIONID as id,
+            ca.areaName as campusArea,
+            CASE
+                WHEN bf.stationID IS NOT NULL THEN 'Bottle Filler'
+                WHEN f.stationID IS NOT NULL THEN 'Fountain'
+                ELSE 'Unknown'
+            END as stationType,
+            s.FLOOR, 
+            TO_CHAR(s.INSTALLDATE, 'YYYY-MM-DD') as installDate,
+            s.STATUS,
+            s.MODEL,
+            b.BUILDINGNAME
+          FROM Station s
+          INNER JOIN Building b
+          INNER JOIN campus_area ca
+          LEFT JOIN StationIsA_BottleFiller bf ON s.stationID = bf.stationID
+          LEFT JOIN StationIsA_Fountain f ON s.stationID = f.stationID
+          WHERE s.buildingid = b.buildingid`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const transformedData = result.rows.map((row) => ({
+            id: row.ID,
+            campusArea: row.CAMPUSAREA,
+            stationType: row.STATIONTYPE,
+            floor: row.FLOOR,
+            installDate: row.INSTALLDATE,
+            status: row.STATUS,
+            model: row.MODEL,
+            buildingName: row.BUILDINGNAME,
+          }));
+    
+          return { data: transformedData };
+        }).catch((err) => {
+          console.error("Error fetching all stations:", err);
+          return { data: [] };
+        });
+}
+async function getCampusAreas() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT ca.areaName
+         FROM CAMPUSAREA ca
+         INNER JOIN BUILDING b ON ca.areaID = b.areaID
+         INNER JOIN STATION s ON b.buildingID = s.buildingID
+         ORDER BY ca.areaName`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+
+      const areas = result.rows.map((row) => row.AREANAME);
+    
+      return { data: areas };
+}).catch((err) => {
+    console.error("Error fetching campus areas:", err);
+    return { data: [] };
+  });
+}
+
+async function getBuildings() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT b.buildingName
+         FROM BUILDING b
+         INNER JOIN STATION s ON b.buildingID = s.buildingID
+         ORDER BY b.buildingName`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const buildings = result.rows.map((row) => row.BUILDINGNAME);
+      return { data: buildings };
+    }).catch((err) => {
+      console.error("Error fetching buildings:", err);
+      return { data: [] };
+    });
+  }
+  
+  async function getFloors() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT DISTINCT floor
+         FROM STATION
+         ORDER BY floor`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const floors = result.rows.map((row) => row.FLOOR);
+      return { data: floors };
+    }).catch((err) => {
+      console.error("Error fetching floors:", err);
+      return { data: [] };
+    });
+  }
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -380,4 +481,8 @@ module.exports = {
   unpickupMaintenanceTicket,
   closeMaintenanceTicket,
   createIssueReport,
+  getAllStations,
+  getCampusAreas,
+  getBuildings,
+  getFloors,
 };
