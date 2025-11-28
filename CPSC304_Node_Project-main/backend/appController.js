@@ -60,22 +60,28 @@ router.get("/stations/filters/floors", async (req, res) => {
   res.json(floors);
 });
 
-router.get("/issue_report", async (req, res) => {
+router.get("/issue_report", async (_req, res) => {
   const tableContent = await appService.fetchIssueReportForStationTableFromDb();
   res.json(tableContent);
 });
 
-router.post("/issue_report", async (req, res) => {
-  const { reportCategory, stationID } = req.body;
+router.get("/issue_report/user/:userId", async (req, res) => {
+  const { userId } = req.params;
+  const tableContent = await appService.fetchIssueReportForUser(Number(userId));
+  res.json(tableContent);
+});
 
-  if (!reportCategory || !stationID) {
+router.post("/issue_report", async (req, res) => {
+  const { reportCategory, stationID, userID } = req.body;
+
+  if (!reportCategory || !stationID || !userID) {
     return res.status(400).json({ error: "Missing required fields" });
   }
 
   const result = await appService.createIssueReport(
     reportCategory,
     stationID,
-    1003
+    userID
   );
 
   if (result.success) {

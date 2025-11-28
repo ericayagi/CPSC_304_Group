@@ -8,8 +8,15 @@ export const checkDbConnection = async () => {
   return response.json();
 };
 
-export const getIssueReports = async () => {
+export const getTechIssueReports = async () => {
   const response = await fetch(`${API_BASE_URL}/issue_report`, {
+    method: "GET",
+  });
+  return response.json();
+};
+
+export const getUserIssueReports = async (userId: number) => {
+  const response = await fetch(`${API_BASE_URL}/issue_report/user/${userId}`, {
     method: "GET",
   });
   return response.json();
@@ -17,12 +24,13 @@ export const getIssueReports = async () => {
 
 export const createIssueReport = async (
   reportCategory: string,
-  stationID: number
+  stationID: number,
+  userID: number
 ) => {
   const response = await fetch(`${API_BASE_URL}/issue_report`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reportCategory, stationID }),
+    body: JSON.stringify({ reportCategory, stationID, userID }),
   });
 
   if (!response.ok) {
