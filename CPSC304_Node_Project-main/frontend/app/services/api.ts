@@ -71,6 +71,34 @@ export const getAllStations = async () => {
     return response.json();
   };
 
+export const searchStations = async (filters: {
+  campusArea?: string;
+  buildingName?: string;
+  floor?: string;
+  stationType?: string;
+}) => {
+  const params = new URLSearchParams();
+
+  const appendIfNeeded = (key: string, value?: string) => {
+    if (value && value !== "all") {
+      params.append(key, value);
+    }
+  };
+
+  appendIfNeeded("campusArea", filters.campusArea);
+  appendIfNeeded("buildingName", filters.buildingName);
+  appendIfNeeded("floor", filters.floor);
+  appendIfNeeded("stationType", filters.stationType);
+
+  const queryString = params.toString();
+  const url = queryString
+    ? `${API_BASE_URL}/stations/search?${queryString}`
+    : `${API_BASE_URL}/stations/search`;
+
+  const response = await fetch(url, { method: "GET" });
+  return response.json();
+};
+
 export const getCampusAreas = async () => {
     const response = await fetch(`${API_BASE_URL}/stations/filters/campus-areas`, {
       method: "GET",
@@ -200,4 +228,3 @@ export const getUnassignedTicketsCount = async () => {
   );
   return response.json();
 };
-

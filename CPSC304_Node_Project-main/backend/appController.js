@@ -32,6 +32,18 @@ router.get("/stations/all", async (req, res) => {
     const tableContent = await appService.getAllStations();
     res.json(tableContent);
   });
+
+router.get("/stations/search", async (req, res) => {
+  const { campusArea, buildingName, floor, stationType } = req.query;
+  const filters = {
+    campusArea,
+    buildingName,
+    floor,
+    stationType,
+  };
+  const tableContent = await appService.getFilteredStations(filters);
+  res.json(tableContent);
+});
   
   router.get("/stations/filters/campus-areas", async (req, res) => {
     const areas = await appService.getCampusAreas();
@@ -112,50 +124,6 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ error: "Login failed" });
   }
 });
-
-// router.post("/initiate-demotable", async (req, res) => {
-//   const initiateResult = await appService.initiateDemotable();
-//   if (initiateResult) {
-//     res.json({ success: true });
-//   } else {
-//     res.status(500).json({ success: false });
-//   }
-// });
-
-// router.post("/insert-demotable", async (req, res) => {
-//   const { id, name } = req.body;
-//   const insertResult = await appService.insertDemotable(id, name);
-//   if (insertResult) {
-//     res.json({ success: true });
-//   } else {
-//     res.status(500).json({ success: false });
-//   }
-// });
-
-// router.post("/update-name-demotable", async (req, res) => {
-//   const { oldName, newName } = req.body;
-//   const updateResult = await appService.updateNameDemotable(oldName, newName);
-//   if (updateResult) {
-//     res.json({ success: true });
-//   } else {
-//     res.status(500).json({ success: false });
-//   }
-// });
-
-// router.get("/count-demotable", async (req, res) => {
-//   const tableCount = await appService.countDemotable();
-//   if (tableCount >= 0) {
-//     res.json({
-//       success: true,
-//       count: tableCount,
-//     });
-//   } else {
-//     res.status(500).json({
-//       success: false,
-//       count: tableCount,
-//     });
-//   }
-// });
 
 router.post("/maintenance-ticket", async (req, res) => {
   const { reportId, stationId, reportCategory } = req.body;
