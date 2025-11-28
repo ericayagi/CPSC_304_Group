@@ -1,6 +1,5 @@
 import { useState, useContext } from "react";
-import { getIssueReports, createIssueReport } from "../../services/api";
-import IssueReportTable from "../../components/IssueReportTable";
+import { getIssueReports, createIssueReport, deleteIssueReport } from "../../services/api";
 import { UserContext } from "../../UserContext";
 
 interface IssueReport {
@@ -9,7 +8,13 @@ interface IssueReport {
     reportCategory: string;
     stationId: number;
     userID: number;
+    floor: string;
+    buildingName: string;
   }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-CA');
+  };
 
 export default function ReportIssue({userId}: { userId: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
@@ -35,6 +40,17 @@ export default function ReportIssue({userId}: { userId: number }) {
       setShowReports(true);
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const handleDeleteTicket = async (reportId: number) => {
+    try {
+      await deleteIssueReport(reportId);
+      // Refresh the reports list after deletion
+      const data = await getIssueReports();
+      setIssueReportData(data.data);
+    } catch (error) {
+      console.error("Error deleting report:", error);
     }
   };
 
@@ -64,17 +80,17 @@ export default function ReportIssue({userId}: { userId: number }) {
     }
 
     try {
-        const reportData = {
-            reportCategory: formData.reportCategory,
-            stationID: parseInt(formData.stationID),
-        };
+        // const reportData = {
+        //     reportCategory: formData.reportCategory,
+        //     stationID: parseInt(formData.stationID),
+        // };
 
         await createIssueReport(
             formData.reportCategory,
             parseInt(formData.stationID),
         );
 
-        if (reportData) {
+        
             setSubmitMessage("Issue report submitted successfully.");
             setFormData({
                 reportCategory: "",
@@ -83,15 +99,15 @@ export default function ReportIssue({userId}: { userId: number }) {
             if (showReports) {
                 loadIssueReports();
             }
-        }
-    } catch (error) {
+        } catch (error) {
         console.error("Error submitting issue report:", error);
         setSubmitMessage("Failed to submit issue report. Please try again.");
     } finally {
         setIsSubmitting(false);
     }
   };
-  
+  const userReports = issueReportData?.filter(report => report.userID === userId) || [];
+
   return (
     <div>
       <h2>Create New Report</h2>
@@ -138,9 +154,43 @@ export default function ReportIssue({userId}: { userId: number }) {
       {showReports && (
         <>
           <h3>Your Issue Reports</h3>
-          <IssueReportTable data={null} onCreateTicket={function (reportId: number): void {
-                      throw new Error("Function not implemented.");
-                  } } />
+
+          <table>
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Station ID</th>
+            <th>Floor</th>
+            <th>Building</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {userReports && userReports.length > 0 ? (
+            userReports.map((report) => (
+              <tr key={report.reportId}>
+                <td>{report.reportId}</td>
+                <td>{formatDate(report.reportDate)}</td>
+                <td>{report.reportCategory}</td>
+                <td>{report.stationId}</td>
+                <td>{report.floor}</td>
+                <td>{report.buildingName}</td>
+                <td>
+                  <button onClick={() => handleDeleteTicket(report.reportId)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={7}>No data available</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
         </>
       )}
     </div>

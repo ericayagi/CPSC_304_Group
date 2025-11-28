@@ -29,6 +29,18 @@ export const createIssueReport = async (reportCategory: string, stationID: numbe
     return response.json();
 };
 
+export const deleteIssueReport = async (reportId: number) => {
+    const response = await fetch(`${API_BASE_URL}/issue_report/${reportId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete issue report');
+    }
+    return response.json();
+
+}
 export const getStationData = async () => {
   const response = await fetch(`${API_BASE_URL}/station`, {
     method: "GET",
