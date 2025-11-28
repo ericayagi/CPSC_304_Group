@@ -108,7 +108,16 @@ export default function WaterTests({ techId }: { techId: number }) {
     }
 
     try {
-      await closeWaterTicket(testId, stationId, numericResult);
+      const response = await closeWaterTicket(testId, stationId, numericResult);
+      
+      if (response.success) {
+        if (response.inRange === "Y") {
+          alert("Water test passed! Station is operational.");
+        } else {
+          alert("Water test FAILED! Station has been taken out of service until issue is resolved.");
+        }
+      }
+      
       if (showAssigned) {
         const assignedData = await getAssignedWaterTickets(techId);
         setAssignedTickets(assignedData.data);
