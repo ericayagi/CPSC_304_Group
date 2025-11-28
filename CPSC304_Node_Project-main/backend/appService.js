@@ -1215,7 +1215,6 @@ async function getTopPerformers() {
     });
 }
 
-
   async function getMetricsByArea() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
@@ -1339,12 +1338,5 @@ module.exports = {
     getMetricsByBuilding,
     getMetricsByStation,
     getTopPerformers
-  getMetricsByArea,
-  getMetricsByBuilding,
-  getMetricsByStation,
-  getTopPerformers
-  getMetricsByArea,
-  getMetricsByBuilding,
-  getMetricsByStation,
-  getTopPerformers
+
 };

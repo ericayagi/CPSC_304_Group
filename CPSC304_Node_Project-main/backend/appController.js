@@ -317,6 +317,7 @@ router.get("/metrics/technicians-all-areas", async (req, res) => {
     const result = await appService.getTopPerformers();
     res.json(result);
   });
+ main
   
   router.get("/environmental-metrics/by-area", async (req, res) => {
     const result = await appService.getMetricsByArea();
@@ -358,24 +359,6 @@ router.get("/metrics/technicians-all-areas", async (req, res) => {
     res.json(result);
   });
   
-  router.get("/environmental-metrics/by-area", async (req, res) => {
-    const result = await appService.getMetricsByArea();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/by-building", async (req, res) => {
-    const result = await appService.getMetricsByBuilding();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/by-station", async (req, res) => {
-    const result = await appService.getMetricsByStation();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/top-performers", async (req, res) => {
-    const result = await appService.getTopPerformers();
-    res.json(result);
-  });
+
   
 module.exports = router;
