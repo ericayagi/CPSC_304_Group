@@ -166,6 +166,23 @@ async function deleteIssueReport(reportID) {
     });
 }
 
+async function updateIssueReport(reportID, reportCategory, stationID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+        `UPDATE ISSUE_REPORT_MAIN 
+         SET reportCategory = :reportCategory, stationID = :stationID
+         WHERE reportID = :reportID`,
+        { reportCategory, stationID, reportID: reportID },
+        { autoCommit: true }
+        );
+
+        return { success: true };
+    }).catch((err) => {
+        console.error("Error updating issue report:", err);
+        return { success: false, error: err.message };
+    });
+}
+
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -497,6 +514,7 @@ module.exports = {
   closeMaintenanceTicket,
   createIssueReport,
   deleteIssueReport,
+  updateIssueReport,
   getAllStations,
   getCampusAreas,
   getBuildings,

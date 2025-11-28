@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { getIssueReports, createIssueReport, deleteIssueReport } from "../../services/api";
+import { getIssueReports, createIssueReport, deleteIssueReport, updateIssueReport } from "../../services/api";
 import { UserContext } from "../../UserContext";
 
 interface IssueReport {
@@ -19,6 +19,12 @@ interface IssueReport {
 export default function ReportIssue({userId}: { userId: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
+  const [editingReportID, setEditingReportID] = useState<number | null>(null);
+  const [editFormData, setEditFormData] = useState({
+    reportCategory: "",
+    stationID: "",
+  });
+
   const { user } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
@@ -54,7 +60,31 @@ export default function ReportIssue({userId}: { userId: number }) {
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleUpdateTicket = async (reportId: number) => {
+    try {
+      await updateIssueReport(
+        reportId, 
+        editFormData.reportCategory,
+        parseInt(editFormData.stationID)
+      );
+      setEditingReportID(null);
+      const data = await getIssueReports();
+        setIssueReportData(data.data);
+    } catch (error) {
+        console.error("Error updating report:", error);
+        }
+      
+  };
+
+  const handleEditClick = (report: IssueReport) => {
+    setEditingReportID(report.reportId);
+    setEditFormData({
+      reportCategory: report.reportCategory,
+      stationID: report.stationId.toString(),
+    });
+  };
+
+  const handleInputChange = (e:any) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -80,10 +110,10 @@ export default function ReportIssue({userId}: { userId: number }) {
     }
 
     try {
-        // const reportData = {
-        //     reportCategory: formData.reportCategory,
-        //     stationID: parseInt(formData.stationID),
-        // };
+        const reportData = {
+            reportCategory: formData.reportCategory,
+            stationID: parseInt(formData.stationID),
+        };
 
         await createIssueReport(
             formData.reportCategory,
@@ -106,7 +136,7 @@ export default function ReportIssue({userId}: { userId: number }) {
         setIsSubmitting(false);
     }
   };
-  const userReports = issueReportData?.filter(report => report.userID === userId) || [];
+  //const userReports = issueReportData?.filter(report => report.userID === userId) || [];
 
   return (
     <div>
@@ -145,7 +175,7 @@ export default function ReportIssue({userId}: { userId: number }) {
             <div>{submitMessage}</div>
         )}
 
-      <h2>Report Issue</h2>
+      <h2>Your Issue Reports</h2>
       
       <button onClick={loadIssueReports}>
         {showReports ? 'Hide' : 'Load'} Issue Reports
@@ -168,19 +198,53 @@ export default function ReportIssue({userId}: { userId: number }) {
           </tr>
         </thead>
         <tbody>
-          {userReports && userReports.length > 0 ? (
-            userReports.map((report) => (
-              <tr key={report.reportId}>
+          {issueReportData && issueReportData.length > 0 ? (
+            issueReportData.map((report) => (
+                <tr key={report.reportId}>
                 <td>{report.reportId}</td>
                 <td>{formatDate(report.reportDate)}</td>
-                <td>{report.reportCategory}</td>
-                <td>{report.stationId}</td>
+                <td>
+                  {editingReportID === report.reportId ? (
+                    <select
+                      value={editFormData.reportCategory}
+                      onChange={(e) => setEditFormData(prev => ({...prev, reportCategory: e.target.value}))}
+                    >
+                      <option value="Leak">Leak</option>
+                      <option value="Button stuck">Button stuck</option>
+                      <option value="Broken spout">Broken spout</option>
+                      <option value="No water">No water</option>
+                      <option value="Sensor defect">Sensor defect</option>
+                      <option value="Water quality concern">Water quality concern</option>
+                    </select>
+                  ) : (
+                    report.reportCategory
+                  )}
+                </td>
+                <td>
+                  {editingReportID === report.reportId ? (
+                    <input
+                      type="number"
+                      value={editFormData.stationID}
+                      onChange={(e) => setEditFormData(prev => ({...prev, stationID: e.target.value}))}
+                    />
+                  ) : (
+                    report.stationId
+                  )}
+                </td>
                 <td>{report.floor}</td>
                 <td>{report.buildingName}</td>
                 <td>
-                  <button onClick={() => handleDeleteTicket(report.reportId)}>
-                    Delete
-                  </button>
+                  {editingReportID === report.reportId ? (
+                    <>
+                      <button onClick={() => handleUpdateTicket(report.reportId)}>Save</button>
+                      <button onClick={() => setEditingReportID(null)}>Cancel</button>
+                    </>
+                  ) : (
+                    <>
+                      <button onClick={() => handleEditClick(report)}>Edit</button>
+                      <button onClick={() => handleDeleteTicket(report.reportId)}>Delete</button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))
