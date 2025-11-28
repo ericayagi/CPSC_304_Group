@@ -104,6 +104,35 @@ async function fetchStationTableFromDb() {
   });
 }
 
+async function fetchIssueReportForUser(userId) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, irm.userID, s.floor, b.buildingname, s.status
+        FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
+        WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid
+        AND irm.userID = :userId
+        ORDER BY irm.reportDate`,
+      { userId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      reportId: Number(row.REPORTID),
+      reportDate: row.REPORTDATE,
+      reportCategory: row.REPORTCATEGORY,
+      stationId: Number(row.STATIONID),
+      userID: Number(row.USERID),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching issue reports:", err);
+    return { data: [] };
+  });
+}
+
 async function fetchIssueReportForStationTableFromDb() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -115,7 +144,6 @@ async function fetchIssueReportForStationTableFromDb() {
         FROM MAINTENANCE_TICKET t
         WHERE t.reportID = irm.reportid)
       AND irm.reportCategory <> 'Water quality concern'
-      )
       ORDER BY irm.reportDate`,
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -888,4 +916,5 @@ module.exports = {
   pickupWaterTicket,
   unpickupWaterTicket,
   closeWaterTicket,
+  fetchIssueReportForUser,
 };
