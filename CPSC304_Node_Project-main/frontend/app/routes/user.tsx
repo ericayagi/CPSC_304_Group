@@ -86,7 +86,7 @@ export default function User() {
       <section>
         <div>
               {activeView === "find_stations" && <FindStations />}
-              {activeView === "report_issue" && user && <ReportIssue userId={user.id}/>}
+              {activeView === "report_issue" && user && <ReportIssue />}
               {activeView === "env_data" && < EnvData/>}
               {activeView === "station_details" && <StationDetails />}
             </div>
