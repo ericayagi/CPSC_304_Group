@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAllStations, getBuildings, getCampusAreas, getFloors } from "../services/api";
+import { getBuildings, getCampusAreas, getFloors, searchStations } from "../services/api";
 
 interface SearchStations {
     id: number;
@@ -17,7 +17,6 @@ interface SearchStations {
   };
 
 export default function SearchStations() {
-    const [allStations, setAllStations] = useState<SearchStations[] >([]);
     const [filteredStations, setFilteredStations] = useState<SearchStations[]>([]);
   
     //Filter states
@@ -35,29 +34,23 @@ export default function SearchStations() {
         loadStations();
         loadFilterOptions()
 }, []);
-    const handleSearch = () => {
-      let filtered = [...allStations];
-
-      if (campusArea !== 'all') {
-        filtered = filtered?.filter(station => station?.campusArea === campusArea);
+    const handleSearch = async () => {
+      try {
+        const data = await searchStations({
+          campusArea,
+          buildingName: building,
+          floor,
+          stationType,
+        });
+        setFilteredStations(data.data);
+      } catch (error) {
+        console.error("Error fetching filtered stations:", error);
       }
-      if (building !== 'all') {
-        filtered = filtered?.filter(station => station?.buildingName === building);
-      }    
-      if (floor !== 'all') {
-        filtered = filtered?.filter(station => station?.floor === floor);
-      }
-      if (stationType !== 'all') {
-        filtered = filtered?.filter(station => station?.stationType === stationType);
-      }
-      console.log("Filtered stations:", filtered); // 👈 add this
-      setFilteredStations(filtered);
     };
   
     const loadStations = async () => {
       try {
-        const data = await getAllStations();
-        setAllStations(data.data);
+        const data = await searchStations({});
         setFilteredStations(data.data);
       } catch (error) {
         console.error("Error loading stations:", error);
