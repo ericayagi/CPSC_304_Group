@@ -154,7 +154,7 @@ async function createIssueReport(reportCategory, stationID, userID) {
 async function deleteIssueReport(reportID) {
     return await withOracleDB(async (connection) => {
         await connection.execute(
-        `DELETE FROM issue_report WHERE reportId = :reportId`,
+        `DELETE FROM ISSUE_REPORT_MAIN WHERE reportId = :reportId`,
         {reportId: reportID},
         { autoCommit: true }
         );
@@ -176,7 +176,7 @@ async function updateIssueReport(reportID, reportCategory, stationID) {
         { autoCommit: true }
         );
 
-        return { success: true };
+        return { success: true};
     }).catch((err) => {
         console.error("Error updating issue report:", err);
         return { success: false, error: err.message };
