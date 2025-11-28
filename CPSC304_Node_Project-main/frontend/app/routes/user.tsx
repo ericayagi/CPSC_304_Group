@@ -1,7 +1,7 @@
 import type { Route } from "./+types/user";
 import { Link } from "react-router";
 import { useState, useEffect, useContext } from "react";
-import { checkDbConnection, getStationData } from "../services/api";
+import { checkDbConnection } from "../services/api";
 import ReportIssue from "./regular_user_views/report_issue";
 import FindStations from "./regular_user_views/find_stations";
 import EnvData from "./regular_user_views/env_data";
@@ -31,7 +31,6 @@ export default function User() {
   }, [user, navigate]);
 
   const [dbStatus, setDbStatus] = useState<string>("Checking connection...");
-  const [stationData, setStationData] = useState<any[] | null>(null);
   const [activeView, setActiveView] = useState<string>("issue_reports");
 
   useEffect(() => {
@@ -45,18 +44,7 @@ export default function User() {
       }
     };
 
-    const fetchStationData = async () => {
-      try {
-        const data = await getStationData();
-        setStationData(data.data);
-      } catch (error) {
-        console.error("Failed to fetch station data:", error);
-        setDbStatus("Failed to fetch station data");
-      }
-    };
-
     initializeConnection();
-    fetchStationData();
   }, []);
 
   return (
@@ -98,7 +86,7 @@ export default function User() {
       <section>
         <div>
               {activeView === "find_stations" && <FindStations />}
-              {activeView === "report_issue" && user && <ReportIssue userId={user.id}/>}
+              {activeView === "report_issue" && user && <ReportIssue />}
               {activeView === "env_data" && < EnvData/>}
               {activeView === "station_details" && <StationDetails />}
             </div>

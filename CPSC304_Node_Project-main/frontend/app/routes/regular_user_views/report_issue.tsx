@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { getIssueReports, createIssueReport, deleteIssueReport, updateIssueReport } from "../../services/api";
+import { getUserIssueReports, createIssueReport, deleteIssueReport, updateIssueReport } from "../../services/api";
 import { UserContext } from "../../UserContext";
 
 interface IssueReport {
@@ -16,7 +16,7 @@ interface IssueReport {
     return new Date(dateString).toLocaleDateString('en-CA');
   };
 
-export default function ReportIssue({userId}: { userId: number }) {
+export default function ReportIssue() {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
   const [editingReportID, setEditingReportID] = useState<number | null>(null);
@@ -26,6 +26,7 @@ export default function ReportIssue({userId}: { userId: number }) {
   });
 
   const { user } = useContext(UserContext);
+  const userId = user?.id;
 
   const [formData, setFormData] = useState({
     reportCategory: "",
@@ -36,13 +37,18 @@ export default function ReportIssue({userId}: { userId: number }) {
   const [submitMessage, setSubmitMessage] = useState("");
 
   const loadIssueReports = async () => {
+    if (!userId) {
+      setSubmitMessage("User not logged in.");
+      return;
+    }
     if (showReports) {
       setShowReports(false);
       return;
     }
     try {
-      const data = await getIssueReports();
-      setIssueReportData(data.data);
+      const data = await getUserIssueReports(userId);
+      const reports = Array.isArray(data.data) ? data.data : [];
+      setIssueReportData(reports);
       setShowReports(true);
     } catch (error) {
       console.log(error);
@@ -50,17 +56,20 @@ export default function ReportIssue({userId}: { userId: number }) {
   };
 
   const handleDeleteTicket = async (reportId: number) => {
+    if (!userId) return;
     try {
       await deleteIssueReport(reportId);
       // Refresh the reports list after deletion
-      const data = await getIssueReports();
-      setIssueReportData(data.data);
+      const data = await getUserIssueReports(userId);
+      const reports = Array.isArray(data.data) ? data.data : [];
+      setIssueReportData(reports);
     } catch (error) {
       console.error("Error deleting report:", error);
     }
   };
 
   const handleUpdateTicket = async (reportId: number) => {
+    if (!userId) return;
     try {
       await updateIssueReport(
         reportId, 
@@ -68,8 +77,9 @@ export default function ReportIssue({userId}: { userId: number }) {
         parseInt(editFormData.stationID)
       );
       setEditingReportID(null);
-      const data = await getIssueReports();
-        setIssueReportData(data.data);
+      const data = await getUserIssueReports(userId);
+      const reports = Array.isArray(data.data) ? data.data : [];
+      setIssueReportData(reports);
     } catch (error) {
         console.error("Error updating report:", error);
         }
@@ -96,12 +106,11 @@ export default function ReportIssue({userId}: { userId: number }) {
     setIsSubmitting(true);
     setSubmitMessage("");
 
-    if (!user  || !user.id) {
+    if (!userId) {
         setSubmitMessage("User not logged in.");
         setIsSubmitting(false);
         return;
     }
-
 
     if (!formData.reportCategory || !formData.stationID) {
         setSubmitMessage("Please fill in all fields.");
@@ -110,14 +119,10 @@ export default function ReportIssue({userId}: { userId: number }) {
     }
 
     try {
-        const reportData = {
-            reportCategory: formData.reportCategory,
-            stationID: parseInt(formData.stationID),
-        };
-
         await createIssueReport(
             formData.reportCategory,
             parseInt(formData.stationID),
+            userId
         );
 
         
@@ -161,11 +166,15 @@ export default function ReportIssue({userId}: { userId: number }) {
 
         <div>
             <label> Station ID </label>
-            <input type="number"
-            name="stationID"
-            value={formData.stationID}
-            onChange={handleInputChange}
-            placeholder="Enter Station ID" />
+            <input
+              type="number"
+              name="stationID"
+              value={formData.stationID}
+              onChange={handleInputChange}
+              placeholder="Enter Station ID"
+              min={1}
+              max={10}
+            />
         </div>
 
         <button

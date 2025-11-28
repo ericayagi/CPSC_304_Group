@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { getIssueReports, createTicket } from "../../services/api";
+import {
+  getTechIssueReports,
+  createTicket,
+  createWaterTestTicket,
+} from "../../services/api";
 import IssueReportTable from "../../components/IssueReportTable";
 
 interface IssueReport {
@@ -11,7 +15,7 @@ interface IssueReport {
   buildingName: string;
 }
 
-export default function IssueReports() {
+export default function IssueReports({ techId }: { techId?: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(
     null
   );
@@ -23,7 +27,7 @@ export default function IssueReports() {
       return;
     }
     try {
-      const data = await getIssueReports();
+      const data = await getTechIssueReports();
       setIssueReportData(data.data);
       setShowReports(true);
     } catch (error) {
@@ -37,9 +41,15 @@ export default function IssueReports() {
     reportCategory: string
   ) => {
     try {
-      const result = await createTicket(reportId, stationId, reportCategory);
-      if (result.success && showReports) {
-        const data = await getIssueReports();
+      let result;
+      if (reportCategory === "Water quality concern") {
+        result = await createWaterTestTicket(reportId, stationId, techId);
+      } else {
+        result = await createTicket(reportId, stationId, reportCategory);
+      }
+
+      if (showReports) {
+        const data = await getTechIssueReports();
         setIssueReportData(data.data);
       }
     } catch (error) {
