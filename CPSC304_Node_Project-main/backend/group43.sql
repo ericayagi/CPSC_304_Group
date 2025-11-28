@@ -297,7 +297,7 @@ VALUES (3003, 'Sensor defect', DATE '2024-05-30', 1004, 2);
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
 VALUES (3004, 'Button stuck',  DATE '2023-08-08', 1003, 4);
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
-VALUES (3004, 'Water quality concern',  DATE '2025-11-28', 1005, 10);
+VALUES (3005, 'Water quality concern',  DATE '2025-11-28', 1005, 10);
 
 -- MAINTENANCE 
 INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('NEW',          '0');
@@ -362,6 +362,5 @@ VALUES (1003, 'DELAY', 'Broken spout', NULL, 2, 3);
 
 INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
 VALUES (1004, 'COMPLETED', 'No water', DATE '2024-12-16', 3, 2);
-
 
 
