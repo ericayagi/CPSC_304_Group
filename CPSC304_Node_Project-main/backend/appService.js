@@ -811,6 +811,54 @@ function computeWaterResultInRange(testType, numericResult) {
   }
 }
 
+async function closeWaterTicket(testId, stationId, resultValue) {
+  return await withOracleDB(async (connection) => {
+    const testResult = await connection.execute(
+      `SELECT testType FROM WATER_QUALITY_TEST_MAIN
+       WHERE testID = :testId AND stationID = :stationId`,
+      { testId, stationId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const testType = testResult.rows[0].TESTTYPE;
+    const numericResult = Number(resultValue);
+
+    const inRangeFlag = computeWaterResultInRange(testType, numericResult)
+      ? "Y"
+      : "N";
+    const resultString = String(resultValue);
+
+    await connection.execute(
+      `INSERT INTO WATER_RESULT (waterQualityResult, inRange) 
+        VALUES (:resultString, :inRangeFlag)`,
+      { resultString, inRangeFlag },
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE WATER_QUALITY_TEST_MAIN
+       SET waterQualityResult = :resultString
+       WHERE testID = :testId AND stationID = :stationId`,
+      { resultString, testId, stationId },
+      { autoCommit: false }
+    );
+
+    const newStatus = inRangeFlag === "Y" ? "operational" : "out-of-service";
+
+    await connection.execute(
+      `UPDATE STATION SET status = :newStatus WHERE stationID = :stationId`,
+      { newStatus, stationId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true, inRange: inRangeFlag };
+  }).catch((err) => {
+    console.error("Error closing water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -839,4 +887,5 @@ module.exports = {
   fetchUnassignedWaterTickets,
   pickupWaterTicket,
   unpickupWaterTicket,
+  closeWaterTicket,
 };
