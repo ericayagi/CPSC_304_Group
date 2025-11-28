@@ -182,6 +182,7 @@ async function fetchAssignedMaintenanceTickets(techId) {
        WHERE mt.stationID = s.stationID 
        AND s.buildingID = b.buildingID
        AND mt.techID = :techId
+       AND mt.ticketStatus != 'COMPLETED'
        ORDER BY mt.ticketID`,
       { techId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -233,6 +234,35 @@ async function fetchUnassignedMaintenanceTickets() {
     return { data: [] };
   });
 }
+
+async function fetchCompletedMaintenanceTickets(techId) {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT mt.ticketID, mt.ticketStatus, mt.reportCategory, mt.serviceDate, mt.stationID
+         FROM MAINTENANCE_TICKET mt, STATION s, Building b
+         WHERE mt.stationID = s.stationID 
+         AND s.buildingID = b.buildingID
+         AND mt.ticketStatus = 'COMPLETED'
+         AND mt.techID = :techId
+         ORDER BY mt.serviceDate DESC`,
+         [techId],
+         { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const transformedData = result.rows.map((row) => ({
+        ticketId: Number(row.TICKETID),
+        ticketStatus: row.TICKETSTATUS,
+        reportCategory: row.REPORTCATEGORY,
+        serviceDate: row.SERVICEDATE,
+        stationId: Number(row.STATIONID),
+      }));
+  
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error fetching completed tickets:", err);
+      return { data: [] };
+    });
+  }
 
 async function loginOrCreate(name, isTech, phone) {
   return await withOracleDB(async (connection) => {
@@ -485,4 +515,5 @@ module.exports = {
   getCampusAreas,
   getBuildings,
   getFloors,
+  fetchCompletedMaintenanceTickets,
 };
