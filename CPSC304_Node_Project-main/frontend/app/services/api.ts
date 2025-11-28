@@ -36,6 +36,27 @@ export const getStationData = async () => {
   return response.json();
 };
 
+export const getCampusAreas = async () => {
+    const response = await fetch(`${API_BASE_URL}/stations/filters/campus-areas`, {
+      method: "GET",
+    });
+    return response.json();
+  };
+  
+  export const getBuildings = async () => {
+    const response = await fetch(`${API_BASE_URL}/stations/filters/buildings`, {
+      method: "GET",
+    });
+    return response.json();
+  };
+  
+  export const getFloors = async () => {
+    const response = await fetch(`${API_BASE_URL}/stations/filters/floors`, {
+      method: "GET",
+    });
+    return response.json();
+  };
+
 export async function createTicket(
   reportId: number,
   stationId: number,
