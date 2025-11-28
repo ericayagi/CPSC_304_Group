@@ -122,24 +122,26 @@ export default function SearchStations() {
 <table>
         <thead>
           <tr>
+            <th>Station ID</th>
             <th>Campus Area</th>
             <th>Building</th>
             <th>Floor</th>
-            <th>Status</th>
-            <th>Install Date</th>
             <th>Station Type</th>
+            <th>Status</th>
+
           </tr>
         </thead>
         <tbody>
           {filteredStations && filteredStations.length > 0 ? (
             filteredStations.map((station) => (
               <tr key={station.id}>
+                <td>{station.id}</td>
                 <td>{station.campusArea}</td>
                 <td>{station.buildingName}</td>
                 <td>{station.floor}</td>
-                <td>{station.status}</td>
-                <td>{formatDate(station.installDate)}</td>
                 <td>{station.stationType}</td>
+                <td>{station.status}</td>
+
               </tr>
             ))
           ) : (
