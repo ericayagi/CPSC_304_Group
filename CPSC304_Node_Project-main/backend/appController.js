@@ -181,4 +181,10 @@ router.post("/pickup-ticket", async (req, res) => {
     }
   });
 
+  router.get("/maintenance-tickets/completed/:techId", async (req, res) => {
+    const { techId } = req.params;
+    const tableContent = await appService.fetchCompletedMaintenanceTickets(techId);
+    res.json(tableContent);
+  });
+
 module.exports = router;

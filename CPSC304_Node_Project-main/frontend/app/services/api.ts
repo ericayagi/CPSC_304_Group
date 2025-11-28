@@ -132,3 +132,13 @@ export async function loginUser(name: string, isTech: boolean) {
   });
   return res.json();
 }
+
+export const getCompletedTickets = async (techId: number) => {
+    const response = await fetch(
+      `${API_BASE_URL}/maintenance-tickets/completed/${techId}`,
+      {
+        method: "GET",
+      }
+    );
+    return response.json();
+  };
