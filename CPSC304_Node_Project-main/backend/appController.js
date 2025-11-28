@@ -20,6 +20,26 @@ router.get("/station", async (req, res) => {
   res.json(tableContent);
 });
 
+router.get("/stations/all", async (req, res) => {
+    const tableContent = await appService.getAllStations();
+    res.json(tableContent);
+  });
+  
+  router.get("/stations/filters/campus-areas", async (req, res) => {
+    const areas = await appService.getCampusAreas();
+    res.json(areas);
+  });
+  
+  router.get("/stations/filters/buildings", async (req, res) => {
+    const buildings = await appService.getBuildings();
+    res.json(buildings);
+  });
+  
+  router.get("/stations/filters/floors", async (req, res) => {
+    const floors = await appService.getFloors();
+    res.json(floors);
+  });
+
 router.get("/issue_report", async (req, res) => {
   const tableContent = await appService.fetchIssueReportForStationTableFromDb();
   res.json(tableContent);
