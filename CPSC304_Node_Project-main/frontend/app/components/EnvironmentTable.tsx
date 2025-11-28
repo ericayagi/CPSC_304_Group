@@ -79,7 +79,7 @@ export default function EnvironmentTable() {
                     <td>{station.stationId}</td>
                     <td>{station.buildingName}</td>
                     <td>{station.areaName}</td>
-                    <td>{station.bottlesSaved.toLocaleString()}</td>
+                    <td>{station.bottlesSaved}</td>
                   </tr>
                 ))}
               </tbody>
