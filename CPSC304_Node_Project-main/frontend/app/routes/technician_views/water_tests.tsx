@@ -8,7 +8,6 @@ import {
 } from "../../services/api";
 
 interface WaterTicket {
-  techId: number;
   testId: number;
   stationId: number;
   testType: string;
@@ -210,7 +209,7 @@ export default function WaterTests({ techId }: { techId: number }) {
                           handlePickUpTicket(
                             ticket.testId,
                             ticket.stationId,
-                            ticket.techId
+                            techId
                           )
                         }
                       >

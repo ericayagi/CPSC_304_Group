@@ -72,6 +72,13 @@ async function testOracleConnection() {
   });
 }
 
+const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
+
+function pickRandomWaterTestType() {
+  const index = Math.floor(Math.random() * WATER_TEST_TYPES.length);
+  return WATER_TEST_TYPES[index];
+}
+
 async function fetchStationTableFromDb() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -167,6 +174,28 @@ async function fetchIssueReportForStationTableFromDb() {
 
 async function createIssueReport(reportCategory, stationID, userID) {
   return await withOracleDB(async (connection) => {
+    // If it's a water quality concern, create a water test instead
+    if (reportCategory === 'Water quality concern') {
+      const testType = pickRandomWaterTestType();
+
+      await connection.execute(
+        `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+         VALUES (test_seq.NEXTVAL, :stationId, NULL, TRUNC(SYSDATE), :testType)`,
+        { stationId: stationID, testType },
+        { autoCommit: false }
+      );
+
+      await connection.execute(
+        `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationId`,
+        { stationId: stationID },
+        { autoCommit: false }
+      );
+
+      await connection.commit();
+      return { success: true, type: 'water_test' };
+    }
+
+    // Otherwise create a normal issue report
     await connection.execute(
       `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
          VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
@@ -687,44 +716,6 @@ async function projectStations(selectedFields) {
   });
 }
 
-const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
-
-function pickRandomWaterTestType() {
-  const index = Math.floor(Math.random() * WATER_TEST_TYPES.length);
-  return WATER_TEST_TYPES[index];
-}
-
-async function createWaterTestTicket(reportId, stationId, techId) {
-  return await withOracleDB(async (connection) => {
-    const testType = pickRandomWaterTestType();
-
-    await connection.execute(
-      `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
-       VALUES (test_seq.NEXTVAL, :stationId, NULL, TRUNC(SYSDATE), :testType)`,
-      { testId, stationId, testType },
-      { autoCommit: false }
-    );
-
-    await connection.execute(
-      `INSERT INTO Performs (testID, stationID, techID)
-         VALUES (:testId, :stationId, NULL)`,
-      { testId, stationId },
-      { autoCommit: false }
-    );
-
-    await connection.execute(
-      `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationId`,
-      { stationId },
-      { autoCommit: false }
-    );
-
-    await connection.commit();
-    return { success: true };
-  }).catch((err) => {
-    console.error("Error creating water test ticket:", err);
-    return { success: false, error: err.message };
-  });
-}
 
 async function fetchAssignedWaterTickets(techId) {
   return await withOracleDB(async (connection) => {
@@ -762,12 +753,13 @@ async function fetchUnassignedWaterTickets() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
       `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
-       FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b, Performs p 
+       FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b
        WHERE w.stationID = s.stationID 
        AND s.buildingID = b.buildingID
-       AND p.testID = w.testID
-       AND p.stationID = w.stationID
-       AND p.techID = NULL
+       AND w.waterQualityResult IS NULL
+       AND w.testID NOT IN (
+         SELECT p.testID FROM Performs p 
+       )
        ORDER BY w.testID`,
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -792,7 +784,8 @@ async function fetchUnassignedWaterTickets() {
 async function pickupWaterTicket(testId, stationId, techId) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
-      `UPDATE Performs SET techID = :techId WHERE testID = :testId AND stationID = :stationID`,
+      `INSERT INTO Performs (testID, stationID, techID)
+       VALUES (:testId, :stationId, :techId)`,
       { testId, stationId, techId },
       { autoCommit: false }
     );
