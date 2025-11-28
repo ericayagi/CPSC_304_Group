@@ -161,11 +161,15 @@ export default function ReportIssue({userId}: { userId: number }) {
 
         <div>
             <label> Station ID </label>
-            <input type="number"
-            name="stationID"
-            value={formData.stationID}
-            onChange={handleInputChange}
-            placeholder="Enter Station ID" />
+            <input
+              type="number"
+              name="stationID"
+              value={formData.stationID}
+              onChange={handleInputChange}
+              placeholder="Enter Station ID"
+              min={1}
+              max={10}
+            />
         </div>
 
         <button
