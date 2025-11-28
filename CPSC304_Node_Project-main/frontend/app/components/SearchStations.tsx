@@ -133,8 +133,8 @@ export default function SearchStations() {
             <th>Building</th>
             <th>Floor</th>
             <th>Status</th>
-            <th>Station Type</th>
             <th>Install Date</th>
+            <th>Station Type</th>
           </tr>
         </thead>
         <tbody>
@@ -146,6 +146,7 @@ export default function SearchStations() {
                 <td>{station.floor}</td>
                 <td>{station.status}</td>
                 <td>{formatDate(station.installDate)}</td>
+                <td>{station.stationType}</td>
               </tr>
             ))
           ) : (

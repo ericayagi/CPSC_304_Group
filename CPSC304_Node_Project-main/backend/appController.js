@@ -61,6 +61,38 @@ router.post("/issue_report", async (req, res) => {
     }
 });
 
+router.delete("/issue_report/:reportId", async (req, res) => {
+    const { reportId } = req.params;
+
+    if (!reportId) {
+        return res.status(400).json({ error: "Missing reportId parameter" });
+    }
+    
+    const result = await appService.deleteIssueReport(reportId);
+
+    if (result.success) {
+        res.status(200).json({ message: "Issue report deleted successfully"});
+    } else {
+        res.status(500).json({ error: "Failed to delete issue report" });
+    }
+});
+
+router.put("/issue_report/:reportId", async (req, res) => {
+    const { reportId } = req.params;
+    const { reportCategory, stationID } = req.body;
+
+    if (!reportId || !reportCategory || !stationID) {
+        return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const result = await appService.updateIssueReport(reportId, reportCategory, stationID);
+    if (result.success) {
+        res.status(200).json({ message: "Issue report updated successfully"});
+    } else {    
+        res.status(500).json({ error: "Failed to update issue report" });
+    }
+});
+
 router.post("/login", async (req, res) => {
   const { name, isTech, phone } = req.body;
 

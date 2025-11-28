@@ -151,6 +151,38 @@ async function createIssueReport(reportCategory, stationID, userID) {
     });
 }
 
+async function deleteIssueReport(reportID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+        `DELETE FROM issue_report WHERE reportId = :reportId`,
+        {reportId: reportID},
+        { autoCommit: true }
+        );
+
+        return { success: true };
+    }).catch((err) => {
+        console.error("Error creating issue report:", err);
+        return { success: false, error: err.message };
+    });
+}
+
+async function updateIssueReport(reportID, reportCategory, stationID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+        `UPDATE ISSUE_REPORT_MAIN 
+         SET reportCategory = :reportCategory, stationID = :stationID
+         WHERE reportID = :reportID`,
+        { reportCategory, stationID, reportID: reportID },
+        { autoCommit: true }
+        );
+
+        return { success: true };
+    }).catch((err) => {
+        console.error("Error updating issue report:", err);
+        return { success: false, error: err.message };
+    });
+}
+
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -399,7 +431,7 @@ async function getAllStations() {
         const result = await connection.execute(
         `SELECT 
             s.STATIONID as id,
-            ca.areaName as campusArea,
+            ca.AREANAME as campusArea,
             CASE
                 WHEN bf.stationID IS NOT NULL THEN 'Bottle Filler'
                 WHEN f.stationID IS NOT NULL THEN 'Fountain'
@@ -411,11 +443,11 @@ async function getAllStations() {
             s.MODEL,
             b.BUILDINGNAME
           FROM Station s
-          INNER JOIN Building b
-          INNER JOIN campus_area ca
-          LEFT JOIN StationIsA_BottleFiller bf ON s.stationID = bf.stationID
-          LEFT JOIN StationIsA_Fountain f ON s.stationID = f.stationID
-          WHERE s.buildingid = b.buildingid`,
+          LEFT JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+          LEFT JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+          LEFT JOIN StationIsA_BottleFiller bf ON s.STATIONID = bf.STATIONID
+          LEFT JOIN StationIsA_Fountain f ON s.STATIONID = f.STATIONID
+          ORDER BY s.STATIONID`,
         [],
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -560,6 +592,8 @@ module.exports = {
   unpickupMaintenanceTicket,
   closeMaintenanceTicket,
   createIssueReport,
+  deleteIssueReport,
+  updateIssueReport,
   getAllStations,
   getCampusAreas,
   getBuildings,

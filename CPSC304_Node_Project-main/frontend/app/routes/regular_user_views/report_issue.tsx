@@ -1,6 +1,5 @@
 import { useState, useContext } from "react";
-import { getIssueReports, createIssueReport } from "../../services/api";
-import IssueReportTable from "../../components/IssueReportTable";
+import { getIssueReports, createIssueReport, deleteIssueReport, updateIssueReport } from "../../services/api";
 import { UserContext } from "../../UserContext";
 
 interface IssueReport {
@@ -9,11 +8,23 @@ interface IssueReport {
     reportCategory: string;
     stationId: number;
     userID: number;
+    floor: string;
+    buildingName: string;
   }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-CA');
+  };
 
 export default function ReportIssue({userId}: { userId: number }) {
   const [issueReportData, setIssueReportData] = useState<IssueReport[] | null>(null);
   const [showReports, setShowReports] = useState<boolean>(false);
+  const [editingReportID, setEditingReportID] = useState<number | null>(null);
+  const [editFormData, setEditFormData] = useState({
+    reportCategory: "",
+    stationID: "",
+  });
+
   const { user } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
@@ -38,7 +49,42 @@ export default function ReportIssue({userId}: { userId: number }) {
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleDeleteTicket = async (reportId: number) => {
+    try {
+      await deleteIssueReport(reportId);
+      // Refresh the reports list after deletion
+      const data = await getIssueReports();
+      setIssueReportData(data.data);
+    } catch (error) {
+      console.error("Error deleting report:", error);
+    }
+  };
+
+  const handleUpdateTicket = async (reportId: number) => {
+    try {
+      await updateIssueReport(
+        reportId, 
+        editFormData.reportCategory,
+        parseInt(editFormData.stationID)
+      );
+      setEditingReportID(null);
+      const data = await getIssueReports();
+        setIssueReportData(data.data);
+    } catch (error) {
+        console.error("Error updating report:", error);
+        }
+      
+  };
+
+  const handleEditClick = (report: IssueReport) => {
+    setEditingReportID(report.reportId);
+    setEditFormData({
+      reportCategory: report.reportCategory,
+      stationID: report.stationId.toString(),
+    });
+  };
+
+  const handleInputChange = (e:any) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -74,7 +120,7 @@ export default function ReportIssue({userId}: { userId: number }) {
             parseInt(formData.stationID),
         );
 
-        if (reportData) {
+        
             setSubmitMessage("Issue report submitted successfully.");
             setFormData({
                 reportCategory: "",
@@ -83,15 +129,15 @@ export default function ReportIssue({userId}: { userId: number }) {
             if (showReports) {
                 loadIssueReports();
             }
-        }
-    } catch (error) {
+        } catch (error) {
         console.error("Error submitting issue report:", error);
         setSubmitMessage("Failed to submit issue report. Please try again.");
     } finally {
         setIsSubmitting(false);
     }
   };
-  
+  //const userReports = issueReportData?.filter(report => report.userID === userId) || [];
+
   return (
     <div>
       <h2>Create New Report</h2>
@@ -129,7 +175,7 @@ export default function ReportIssue({userId}: { userId: number }) {
             <div>{submitMessage}</div>
         )}
 
-      <h2>Report Issue</h2>
+      <h2>Your Issue Reports</h2>
       
       <button onClick={loadIssueReports}>
         {showReports ? 'Hide' : 'Load'} Issue Reports
@@ -138,9 +184,77 @@ export default function ReportIssue({userId}: { userId: number }) {
       {showReports && (
         <>
           <h3>Your Issue Reports</h3>
-          <IssueReportTable data={null} onCreateTicket={function (reportId: number): void {
-                      throw new Error("Function not implemented.");
-                  } } />
+
+          <table>
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Station ID</th>
+            <th>Floor</th>
+            <th>Building</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {issueReportData && issueReportData.length > 0 ? (
+            issueReportData.map((report) => (
+                <tr key={report.reportId}>
+                <td>{report.reportId}</td>
+                <td>{formatDate(report.reportDate)}</td>
+                <td>
+                  {editingReportID === report.reportId ? (
+                    <select
+                      value={editFormData.reportCategory}
+                      onChange={(e) => setEditFormData(prev => ({...prev, reportCategory: e.target.value}))}
+                    >
+                      <option value="Leak">Leak</option>
+                      <option value="Button stuck">Button stuck</option>
+                      <option value="Broken spout">Broken spout</option>
+                      <option value="No water">No water</option>
+                      <option value="Sensor defect">Sensor defect</option>
+                      <option value="Water quality concern">Water quality concern</option>
+                    </select>
+                  ) : (
+                    report.reportCategory
+                  )}
+                </td>
+                <td>
+                  {editingReportID === report.reportId ? (
+                    <input
+                      type="number"
+                      value={editFormData.stationID}
+                      onChange={(e) => setEditFormData(prev => ({...prev, stationID: e.target.value}))}
+                    />
+                  ) : (
+                    report.stationId
+                  )}
+                </td>
+                <td>{report.floor}</td>
+                <td>{report.buildingName}</td>
+                <td>
+                  {editingReportID === report.reportId ? (
+                    <>
+                      <button onClick={() => handleUpdateTicket(report.reportId)}>Save</button>
+                      <button onClick={() => setEditingReportID(null)}>Cancel</button>
+                    </>
+                  ) : (
+                    <>
+                      <button onClick={() => handleEditClick(report)}>Edit</button>
+                      <button onClick={() => handleDeleteTicket(report.reportId)}>Delete</button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={7}>No data available</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
         </>
       )}
     </div>
