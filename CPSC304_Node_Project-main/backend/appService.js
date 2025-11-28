@@ -792,6 +792,24 @@ async function unpickupWaterTicket(testId, stationId) {
   });
 }
 
+function computeWaterResultInRange(testType, numericResult) {
+  const type = (testType || "").toLowerCase();
+
+  switch (type) {
+    case "ph":
+      return numericResult >= 7 && numericResult <= 7.5;
+    case "fluoride":
+      return numericResult < 2;
+    case "lead":
+      return numericResult < 0.015;
+    case "bacteria":
+      return numericResult = 0;
+    case "chlorine":
+      return numericResult <= 4;
+    default:
+      return false;
+  }
+}
 
 module.exports = {
   testOracleConnection,
