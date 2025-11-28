@@ -363,4 +363,23 @@ VALUES (1003, 'DELAY', 'Broken spout', NULL, 2, 3);
 INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
 VALUES (1004, 'COMPLETED', 'No water', DATE '2024-12-16', 3, 2);
 
+-- Additional maintenance tickets for technician 5
+INSERT INTO MAINTENANCE_TICKET 
+(ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (2001, 'NEW', 'Leak', NULL, 5, 1);
 
+INSERT INTO MAINTENANCE_TICKET 
+(ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (2002, 'NEW', 'Leak', NULL, 5, 4);
+
+INSERT INTO MAINTENANCE_TICKET 
+(ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (2003, 'NEW', 'Leak', NULL, 5, 11);
+
+INSERT INTO MAINTENANCE_TICKET 
+(ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (2004, 'NEW', 'Leak', NULL, 5, 6);
+
+INSERT INTO MAINTENANCE_TICKET 
+(ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID)
+VALUES (2005, 'NEW', 'Leak', NULL, 5, 12);
