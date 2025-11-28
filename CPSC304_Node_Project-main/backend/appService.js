@@ -850,13 +850,6 @@ async function closeWaterTicket(testId, stationId, resultValue) {
     const resultString = String(resultValue);
 
     await connection.execute(
-      `INSERT INTO WATER_RESULT (waterQualityResult, inRange) 
-        VALUES (:resultString, :inRangeFlag)`,
-      { resultString, inRangeFlag },
-      { autoCommit: false }
-    );
-
-    await connection.execute(
       `UPDATE WATER_QUALITY_TEST_MAIN
        SET waterQualityResult = :resultString
        WHERE testID = :testId AND stationID = :stationId`,
