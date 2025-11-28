@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { getAllStations, getBuildings, getCampusAreas, getFloors } from "../services/api";
-import StationTable from "./StationTable";
 
 interface SearchStations {
     id: number;
@@ -13,10 +12,10 @@ interface SearchStations {
     buildingName: string;
   }
   
-  
-  interface SearchStationsProps {
-  }
-  
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-CA');
+  };
+
 export default function SearchStations() {
     const [allStations, setAllStations] = useState<SearchStations[] >([]);
     const [filteredStations, setFilteredStations] = useState<SearchStations[]>([]);
@@ -51,6 +50,7 @@ export default function SearchStations() {
       if (stationType !== 'all') {
         filtered = filtered?.filter(station => station?.stationType === stationType);
       }
+      console.log("Filtered stations:", filtered); // 👈 add this
       setFilteredStations(filtered);
     };
   
@@ -126,7 +126,35 @@ export default function SearchStations() {
   Station data loaded:{" "}
   {filteredStations ? `Yes (${filteredStations.length} items)` : "No"}
 </p>
-<StationTable stationData={filteredStations} />
+<table>
+        <thead>
+          <tr>
+            <th>Campus Area</th>
+            <th>Building</th>
+            <th>Floor</th>
+            <th>Status</th>
+            <th>Station Type</th>
+            <th>Install Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredStations && filteredStations.length > 0 ? (
+            filteredStations.map((station) => (
+              <tr key={station.id}>
+                <td>{station.campusArea}</td>
+                <td>{station.buildingName}</td>
+                <td>{station.floor}</td>
+                <td>{station.status}</td>
+                <td>{formatDate(station.installDate)}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={6}>No station data available</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
 </div>
 </div>
     )
