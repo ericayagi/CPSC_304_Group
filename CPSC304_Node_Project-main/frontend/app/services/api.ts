@@ -270,6 +270,30 @@ export async function loginUser(name: string, isTech: boolean) {
   return res.json();
 }
 
+export const getMetricsByArea = async () => {
+    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-area`);
+    if (!response.ok) throw new Error('Failed to fetch area metrics');
+    return response.json();
+  };
+  
+  export const getMetricsByBuilding = async () => {
+    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-building`);
+    if (!response.ok) throw new Error('Failed to fetch building metrics');
+    return response.json();
+  };
+  
+  export const getMetricsByStation = async () => {
+    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-station`);
+    if (!response.ok) throw new Error('Failed to fetch station metrics');
+    return response.json();
+  };
+
+    export const getTopPerformers = async () => {
+        const response = await fetch(`${API_BASE_URL}/environmental-metrics/top-performers`);
+        if (!response.ok) throw new Error('Failed to fetch top performers');
+        return response.json();
+    };
+
 export const getCompletedTickets = async (techId: number) => {
   const response = await fetch(
     `${API_BASE_URL}/maintenance-tickets/completed/${techId}`,
