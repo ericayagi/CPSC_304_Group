@@ -136,51 +136,51 @@ async function fetchIssueReportForStationTableFromDb() {
 }
 
 async function createIssueReport(reportCategory, stationID, userID) {
-    return await withOracleDB(async (connection) => {
-        await connection.execute(
-        `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
          VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
-        [ reportCategory, userID, stationID ],
-        { autoCommit: true }
-        );
+      [reportCategory, userID, stationID],
+      { autoCommit: true }
+    );
 
-        return { success: true };
-    }).catch((err) => {
-        console.error("Error creating issue report:", err);
-        return { success: false, error: err.message };
-    });
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error creating issue report:", err);
+    return { success: false, error: err.message };
+  });
 }
 
 async function deleteIssueReport(reportID) {
-    return await withOracleDB(async (connection) => {
-        await connection.execute(
-        `DELETE FROM ISSUE_REPORT_MAIN WHERE reportId = :reportId`,
-        {reportId: reportID},
-        { autoCommit: true }
-        );
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `DELETE FROM ISSUE_REPORT_MAIN WHERE reportId = :reportId`,
+      { reportId: reportID },
+      { autoCommit: true }
+    );
 
-        return { success: true };
-    }).catch((err) => {
-        console.error("Error creating issue report:", err);
-        return { success: false, error: err.message };
-    });
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error creating issue report:", err);
+    return { success: false, error: err.message };
+  });
 }
 
 async function updateIssueReport(reportID, reportCategory, stationID) {
-    return await withOracleDB(async (connection) => {
-        await connection.execute(
-        `UPDATE ISSUE_REPORT_MAIN 
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `UPDATE ISSUE_REPORT_MAIN 
          SET reportCategory = :reportCategory, stationID = :stationID
          WHERE reportID = :reportID`,
-        { reportCategory, stationID, reportID: reportID },
-        { autoCommit: true }
-        );
+      { reportCategory, stationID, reportID: reportID },
+      { autoCommit: true }
+    );
 
-        return { success: true};
-    }).catch((err) => {
-        console.error("Error updating issue report:", err);
-        return { success: false, error: err.message };
-    });
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error updating issue report:", err);
+    return { success: false, error: err.message };
+  });
 }
 
 async function createMaintenanceTicket(reportId, stationId, reportCategory) {
@@ -268,29 +268,29 @@ async function fetchUnassignedMaintenanceTickets() {
 }
 
 async function fetchCompletedMaintenanceTickets(techId) {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT mt.reportCategory, COUNT(*) as count
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT mt.reportCategory, COUNT(*) as count
          FROM MAINTENANCE_TICKET mt
          WHERE mt.ticketStatus = 'COMPLETED'
          AND mt.techID = :techId
          GROUP BY mt.reportCategory
          ORDER BY COUNT(*) DESC`,
-         [techId],
-         { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map((row) => ({
-        reportCategory: row.REPORTCATEGORY,
-        count: Number(row.COUNT),
-      }));
+      [techId],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching completed tickets:", err);
-      return { data: [] };
-    });
-  }
+    const transformedData = result.rows.map((row) => ({
+      reportCategory: row.REPORTCATEGORY,
+      count: Number(row.COUNT),
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching completed tickets:", err);
+    return { data: [] };
+  });
+}
 
 async function loginOrCreate(name, isTech, phone) {
   return await withOracleDB(async (connection) => {
@@ -304,7 +304,7 @@ async function loginOrCreate(name, isTech, phone) {
       );
 
       if (result.rows.length > 0) {
-        return { role: "user", id: result.rows[0].USERID, name, isNew: false, };
+        return { role: "user", id: result.rows[0].USERID, name, isNew: false };
       }
 
       // Create new user
@@ -322,7 +322,7 @@ async function loginOrCreate(name, isTech, phone) {
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
 
-      return { role: "user", id: newUser.rows[0].USERID, name, isNew: true, };
+      return { role: "user", id: newUser.rows[0].USERID, name, isNew: true };
     }
 
     // --- technician branch ---
@@ -426,10 +426,34 @@ async function closeMaintenanceTicket(ticketId) {
   });
 }
 
-async function getAllStations() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-        `SELECT 
+async function getFilteredStations(filters = {}) {
+  const { campusArea, buildingName, floor, stationType } = filters;
+
+  return await withOracleDB(async (connection) => {
+    const conditions = [];
+    const userSelects = {};
+
+    if (campusArea && campusArea !== "all") {
+      conditions.push("ca.areaName = :campusArea");
+      userSelects.campusArea = campusArea;
+    }
+    if (buildingName && buildingName !== "all") {
+      conditions.push("b.buildingName = :buildingName");
+      userSelects.buildingName = buildingName;
+    }
+    if (floor && floor !== "all") {
+      conditions.push("s.floor = :floor");
+      userSelects.floor = floor;
+    }
+    if (stationType && stationType !== "all") {
+      if (stationType === "Bottle Filler") {
+        conditions.push("bf.stationID IS NOT NULL");
+      } else if (stationType === "Fountain") {
+        conditions.push("f.stationID IS NOT NULL");
+      }
+    }
+
+    query = `SELECT 
             s.STATIONID as id,
             ca.AREANAME as campusArea,
             CASE
@@ -443,89 +467,94 @@ async function getAllStations() {
             s.MODEL,
             b.BUILDINGNAME
           FROM Station s
-          LEFT JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
-          LEFT JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
-          LEFT JOIN StationIsA_BottleFiller bf ON s.STATIONID = bf.STATIONID
-          LEFT JOIN StationIsA_Fountain f ON s.STATIONID = f.STATIONID
-          ORDER BY s.STATIONID`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        );
+          LEFT JOIN BUILDING b ON s.buildingid = b.buildingid
+          LEFT JOIN CAMPUSAREA ca ON b.areaid = ca.areaid
+          LEFT JOIN StationIsA_BottleFiller bf ON s.stationid = bf.stationid
+          LEFT JOIN StationIsA_Fountain f ON s.stationid = f.stationid`;
 
-        const transformedData = result.rows.map((row) => ({
-            id: row.ID,
-            campusArea: row.CAMPUSAREA,
-            stationType: row.STATIONTYPE,
-            floor: row.FLOOR,
-            installDate: row.INSTALLDATE,
-            status: row.STATUS,
-            model: row.MODEL,
-            buildingName: row.BUILDINGNAME,
-          }));
-    
-          return { data: transformedData };
-        }).catch((err) => {
-          console.error("Error fetching all stations:", err);
-          return { data: [] };
-        });
+    if (conditions.length > 0) {
+      query += `\n WHERE ${conditions.join(" AND ")}`;
+    }
+
+    const result = await connection.execute(query, userSelects, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    const transformedData = result.rows.map((row) => ({
+      id: row.ID,
+      campusArea: row.CAMPUSAREA,
+      stationType: row.STATIONTYPE,
+      floor: row.FLOOR,
+      installDate: row.INSTALLDATE,
+      status: row.STATUS,
+      model: row.MODEL,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching all stations:", err);
+    return { data: [] };
+  });
 }
+
 async function getCampusAreas() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT DISTINCT ca.areaName
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT DISTINCT ca.areaName
          FROM CAMPUSAREA ca
          INNER JOIN BUILDING b ON ca.areaID = b.areaID
          INNER JOIN STATION s ON b.buildingID = s.buildingID
          ORDER BY ca.areaName`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      const areas = result.rows.map((row) => row.AREANAME);
-    
-      return { data: areas };
-}).catch((err) => {
+    const areas = result.rows.map((row) => row.AREANAME);
+
+    return { data: areas };
+  }).catch((err) => {
     console.error("Error fetching campus areas:", err);
     return { data: [] };
   });
 }
 
 async function getBuildings() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT DISTINCT b.buildingName
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT DISTINCT b.buildingName
          FROM BUILDING b
          INNER JOIN STATION s ON b.buildingID = s.buildingID
          ORDER BY b.buildingName`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const buildings = result.rows.map((row) => row.BUILDINGNAME);
-      return { data: buildings };
-    }).catch((err) => {
-      console.error("Error fetching buildings:", err);
-      return { data: [] };
-    });
-  }
-  
-  async function getFloors() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT DISTINCT floor
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const buildings = result.rows.map((row) => row.BUILDINGNAME);
+    return { data: buildings };
+  }).catch((err) => {
+    console.error("Error fetching buildings:", err);
+    return { data: [] };
+  });
+}
+
+async function getFloors() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT DISTINCT floor
          FROM STATION
          ORDER BY floor`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const floors = result.rows.map((row) => row.FLOOR);
-      return { data: floors };
-    }).catch((err) => {
-      console.error("Error fetching floors:", err);
-      return { data: [] };
-    });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const floors = result.rows.map((row) => row.FLOOR);
+    return { data: floors };
+  }).catch((err) => {
+    console.error("Error fetching floors:", err);
+    return { data: [] };
+  });
+}
 
 async function countCompletedTickets(techId) {
   return await withOracleDB(async (connection) => {
@@ -537,7 +566,7 @@ async function countCompletedTickets(techId) {
       [techId],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
+
     return { count: Number(result.rows[0].COUNT) };
   }).catch((err) => {
     console.error("Error counting completed tickets:", err);
@@ -555,7 +584,7 @@ async function countAssignedTickets(techId) {
       [techId],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
+
     return { count: Number(result.rows[0].COUNT) };
   }).catch((err) => {
     console.error("Error counting assigned tickets:", err);
@@ -572,7 +601,7 @@ async function countUnassignedTickets() {
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    
+
     return { count: Number(result.rows[0].COUNT) };
   }).catch((err) => {
     console.error("Error counting unassigned tickets:", err);
@@ -594,7 +623,7 @@ module.exports = {
   createIssueReport,
   deleteIssueReport,
   updateIssueReport,
-  getAllStations,
+  getFilteredStations,
   getCampusAreas,
   getBuildings,
   getFloors,
