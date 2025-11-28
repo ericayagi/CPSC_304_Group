@@ -36,6 +36,13 @@ export const getStationData = async () => {
   return response.json();
 };
 
+export const getAllStations = async () => {
+    const response = await fetch(`${API_BASE_URL}/stations/all`, {
+      method: "GET",
+    });
+    return response.json();
+  };
+
 export const getCampusAreas = async () => {
     const response = await fetch(`${API_BASE_URL}/stations/filters/campus-areas`, {
       method: "GET",
