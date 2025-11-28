@@ -214,6 +214,7 @@ async function fetchAssignedMaintenanceTickets(techId) {
        WHERE mt.stationID = s.stationID 
        AND s.buildingID = b.buildingID
        AND mt.techID = :techId
+       AND mt.ticketStatus != 'COMPLETED'
        ORDER BY mt.ticketID`,
       { techId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -265,6 +266,31 @@ async function fetchUnassignedMaintenanceTickets() {
     return { data: [] };
   });
 }
+
+async function fetchCompletedMaintenanceTickets(techId) {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT mt.reportCategory, COUNT(*) as count
+         FROM MAINTENANCE_TICKET mt
+         WHERE mt.ticketStatus = 'COMPLETED'
+         AND mt.techID = :techId
+         GROUP BY mt.reportCategory
+         ORDER BY COUNT(*) DESC`,
+         [techId],
+         { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const transformedData = result.rows.map((row) => ({
+        reportCategory: row.REPORTCATEGORY,
+        count: Number(row.COUNT),
+      }));
+
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error fetching completed tickets:", err);
+      return { data: [] };
+    });
+  }
 
 async function loginOrCreate(name, isTech, phone) {
   return await withOracleDB(async (connection) => {
@@ -344,7 +370,7 @@ async function loginOrCreate(name, isTech, phone) {
 async function pickupMaintenanceTicket(ticketId, techId) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
-      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId WHERE ticketID = :ticketId`,
+      `UPDATE MAINTENANCE_TICKET SET ticketStatus = 'IN_PROGRESS', techID = :techId, serviceDate = NULL WHERE ticketID = :ticketId`,
       { ticketId, techId },
       { autoCommit: false }
     );
@@ -501,6 +527,59 @@ async function getBuildings() {
     });
   }
 
+async function countCompletedTickets(techId) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT COUNT(*) as count
+       FROM MAINTENANCE_TICKET
+       WHERE techID = :techId
+       AND ticketStatus = 'COMPLETED'`,
+      [techId],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    return { count: Number(result.rows[0].COUNT) };
+  }).catch((err) => {
+    console.error("Error counting completed tickets:", err);
+    return { count: 0 };
+  });
+}
+
+async function countAssignedTickets(techId) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT COUNT(*) as count
+       FROM MAINTENANCE_TICKET
+       WHERE techID = :techId
+       AND ticketStatus != 'COMPLETED'`,
+      [techId],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    return { count: Number(result.rows[0].COUNT) };
+  }).catch((err) => {
+    console.error("Error counting assigned tickets:", err);
+    return { count: 0 };
+  });
+}
+
+async function countUnassignedTickets() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT COUNT(*) as count
+       FROM MAINTENANCE_TICKET
+       WHERE techID IS NULL`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    return { count: Number(result.rows[0].COUNT) };
+  }).catch((err) => {
+    console.error("Error counting unassigned tickets:", err);
+    return { count: 0 };
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -519,4 +598,8 @@ module.exports = {
   getCampusAreas,
   getBuildings,
   getFloors,
+  fetchCompletedMaintenanceTickets,
+  countCompletedTickets,
+  countAssignedTickets,
+  countUnassignedTickets,
 };

@@ -162,8 +162,8 @@ CREATE TABLE Performs (
 );
 
 -- CAMPUSAREA
-INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (10, 'Nerds');
-INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (12, 'Super Nerds');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (10, 'East Campus');
+INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (12, 'South Campus');
 INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (8,  'West Campus');
 INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (2,  'North Campus');
 INSERT INTO CAMPUSAREA (areaID, areaName) VALUES (20, 'Residence North Campus');
@@ -183,52 +183,64 @@ INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (303, 'P
 INSERT INTO BUILDING (buildingID, buildingName, address, areaID) VALUES (101, 'ICCS Annex',      '2401 Main Mall', 10);
 
 -- STATION
+-- status can be operational (if ok), in-maintenance (if maintenance ticket was created), issue (if report was submitted) and out-of-service (if water quality concern unresolved)
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (1, '1st', DATE '2021-01-02', 'issue', 'special', 100);
+VALUES (1, '1st', DATE '2021-01-02', 'issue', 'XC100', 100);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (2, '2nd', DATE '2020-03-02', 'operational',  'extra', 200);
+VALUES (2, '2nd', DATE '2020-03-02', 'issue',  'SAMBA', 200);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (3, '3rd', DATE '2023-12-23', 'issue', 'regular', 300);
+VALUES (3, '3rd', DATE '2023-12-23', 'issue', 'ICC2000', 300);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (4, '1st', DATE '2019-11-20', 'issue', 'special', 201);
+VALUES (4, '1st', DATE '2019-11-20', 'issue', 'XC100', 201);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (5, '2nd', DATE '2024-08-30', 'operational', 'regular', 201);
+VALUES (5, '2nd', DATE '2024-08-30', 'operational', 'MOD500', 201);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (6, '4th', DATE '2019-11-20', 'operational', 'special', 401);
+VALUES (6, '4th', DATE '2019-11-20', 'operational', 'MOD501', 401);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (7, '2nd', DATE '2021-01-02', 'operational', 'regular', 204);
+VALUES (7, '2nd', DATE '2021-01-02', 'operational', 'SAMBA', 204);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (8, '4th', DATE '2020-01-02', 'operational', 'extra', 403);
+VALUES (8, '4th', DATE '2020-01-02', 'operational', 'ICC2000', 403);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (9, '3rd', DATE '2023-04-23', 'operational', 'regular', 303);
+VALUES (9, '3rd', DATE '2023-04-23', 'operational', 'XC200', 303);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (10, '1st', DATE '2024-08-30', 'in-maintenance', 'regular', 101);
+VALUES (10, '1st', DATE '2024-08-30', 'issue', 'XC200', 101);
+
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (11, '3rd', DATE '2025-04-23', 'operational', 'NewVendor', 103);
+
+INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
+VALUES (12, '4th', DATE '2025-08-30', 'operational', 'NewVendor', 100);
 
 -- Station subtypes
+-- hasSensor is 1 for yes and 0 for no
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (1, '1', 'fast');
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (2, '1', 'slow');
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (3, '0', 'regular');
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (4, '0', 'fast');
 INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (5, '1', 'slow');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (11, '1', 'regular');
+INSERT INTO StationIsA_BottleFiller (stationID, hasSensor, flowRate) VALUES (12, '1', 'fast');
 
+-- numberSpouts can be 1 or 2
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (6, 2, 130);
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (8, 1, 150);
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (10, 2, 160);
 INSERT INTO StationIsA_Fountain (stationID, numberSpouts, height) VALUES (7, 1, 130);
 
 -- SENSOR
+-- only stations with bottlefiller can have sensor (removed stations 3 and 4 from this) TODO add more stations that are bottle filler to have >5 tuples
 INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (500, 5000, 5);
-INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (501, 40,   4);
-INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (502, 0,    3);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (501, 100, 11);
+INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (502, 250, 12);
 INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (503, 4999, 2);
 INSERT INTO SENSOR (sensorID, bottleSaveCounter, stationID) VALUES (504, 1255, 1);
 
@@ -256,14 +268,14 @@ INSERT INTO USERS (userID, userName, userType) VALUES (1001, 'Nicole Bostan', 's
 INSERT INTO USERS (userID, userName, userType) VALUES (1002, 'Jianding Bai',  'student');
 INSERT INTO USERS (userID, userName, userType) VALUES (1003, 'Erica Yagi',    'student');
 INSERT INTO USERS (userID, userName, userType) VALUES (1004, 'Jessica Wong',  'staff');
-
-INSERT INTO USERS (userID, userName, userType) VALUES (1005, 'Extra User',    'student');
+INSERT INTO USERS (userID, userName, userType) VALUES (1005, 'userName',    'student');
 
 -- REPORT_METRICS
+-- button stuck is a low severity issue. water quality is high. everything else is moderate
 INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
 VALUES ('Leak',          'Moderate', 2, 'N');
 INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
-VALUES ('Button stuck',  'Moderate', 2, 'N');
+VALUES ('Button stuck',  'Low', 2, 'N');
 INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
 VALUES ('Broken spout',  'Moderate', 2, 'N');
 INSERT INTO REPORT_METRICS (reportCategory, flagSeverity, predictedHours, toEscalate)
@@ -281,9 +293,11 @@ VALUES (3001, 'No water',      DATE '2025-10-13', 1000, 1);
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
 VALUES (3002, 'Broken spout',  DATE '2025-09-13', 1002, 3);
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
-VALUES (3003, 'Sensor defect', DATE '2024-05-30', 1004, 3);
+VALUES (3003, 'Sensor defect', DATE '2024-05-30', 1004, 2);
 INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
 VALUES (3004, 'Button stuck',  DATE '2023-08-08', 1003, 4);
+INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate, userID, stationID)
+VALUES (3004, 'Water quality concern',  DATE '2025-11-28', 1005, 10);
 
 -- MAINTENANCE 
 INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('NEW',          '0');
@@ -291,7 +305,9 @@ INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('ASSIGN TECH',  '0
 INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('COMPLETED',    '1');
 INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('FLAG',         '0');
 INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('MANAGER',      '0');
+INSERT INTO MAINTENANCE_ACTION (nextAction, canClose) VALUES ('IN_PROGRESS',  '0');
 
+-- only used in app new, in_progress and completed statuses for ease
 INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('NEW',         'NEW');
 INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('IN_PROGRESS', 'ASSIGN TECH');
 INSERT INTO MAINTENANCE_STATUS (ticketStatus, nextAction) VALUES ('COMPLETED',   'COMPLETED');

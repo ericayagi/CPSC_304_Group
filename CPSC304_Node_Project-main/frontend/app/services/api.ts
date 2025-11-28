@@ -160,3 +160,44 @@ export async function loginUser(name: string, isTech: boolean) {
   });
   return res.json();
 }
+
+export const getCompletedTickets = async (techId: number) => {
+    const response = await fetch(
+      `${API_BASE_URL}/maintenance-tickets/completed/${techId}`,
+      {
+        method: "GET",
+      }
+    );
+    return response.json();
+  };
+
+export const getCompletedTicketsCount = async (techId: number) => {
+  const response = await fetch(
+    `${API_BASE_URL}/maintenance-tickets/completed/${techId}/count`,
+    {
+      method: "GET",
+    }
+  );
+  return response.json();
+};
+
+export const getAssignedTicketsCount = async (techId: number) => {
+  const response = await fetch(
+    `${API_BASE_URL}/maintenance-tickets/assigned/${techId}/count`,
+    {
+      method: "GET",
+    }
+  );
+  return response.json();
+};
+
+export const getUnassignedTicketsCount = async () => {
+  const response = await fetch(
+    `${API_BASE_URL}/maintenance-tickets/unassigned/count`,
+    {
+      method: "GET",
+    }
+  );
+  return response.json();
+};
+
