@@ -6,6 +6,7 @@ import IssueReports from "./technician_views/issue_reports";
 import MaintenanceTickets from "./technician_views/maintenance_tickets";
 import Metrics from "./technician_views/metrics";
 import LocateStations from "./technician_views/locate_stations";
+import WaterTests from "./technician_views/water_tests";
 import { UserContext } from "../UserContext";
 import { useNavigate } from "react-router";
 
@@ -78,6 +79,14 @@ export default function Technician() {
           Maintenance Tickets
         </button>
         <button
+          onClick={() => setActiveView("water_tests")}
+          style={{
+            fontWeight: activeView === "water_tests" ? "bold" : "normal",
+          }}
+        >
+          Water Tests
+        </button>
+        <button
           onClick={() => setActiveView("metrics")}
           style={{ fontWeight: activeView === "metrics" ? "bold" : "normal" }}
         >
@@ -94,8 +103,9 @@ export default function Technician() {
       </div>
 
       <div>
-        {activeView === "issue_reports" && <IssueReports />}
+        {activeView === "issue_reports" && <IssueReports techId={user?.id} />}
         {activeView === "maintenance_tickets" && user && <MaintenanceTickets techId={user.id} />}
+        {activeView === "water_tests" && user && <WaterTests techId={user.id} />}
         {activeView === "metrics" && user && <Metrics techId={user.id} />}
         {activeView === "locate_stations" && <LocateStations />}
       </div>

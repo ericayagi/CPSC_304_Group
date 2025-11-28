@@ -43,7 +43,9 @@ export default function IssueReportTable({ data, onCreateTicket }: IssueReportTa
                 <td>{report.buildingName}</td>
                 <td>
                   <button onClick={() => onCreateTicket(report.reportId, report.stationId, report.reportCategory)}>
-                    Create Ticket
+                    {report.reportCategory === "Water quality concern"
+                      ? "Create Water Test"
+                      : "Create Maintenance Ticket"}
                   </button>
                 </td>
               </tr>
