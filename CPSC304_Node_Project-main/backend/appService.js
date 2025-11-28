@@ -114,6 +114,8 @@ async function fetchIssueReportForStationTableFromDb() {
         SELECT t.reportID
         FROM MAINTENANCE_TICKET t
         WHERE t.reportID = irm.reportid)
+      AND irm.reportCategory <> 'Water quality concern'
+      )
       ORDER BY irm.reportDate`,
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
