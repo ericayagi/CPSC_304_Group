@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  getIssueReports,
+  getTechIssueReports,
   createTicket,
   createWaterTestTicket,
 } from "../../services/api";
@@ -27,7 +27,7 @@ export default function IssueReports({ techId }: { techId?: number }) {
       return;
     }
     try {
-      const data = await getIssueReports();
+      const data = await getTechIssueReports();
       setIssueReportData(data.data);
       setShowReports(true);
     } catch (error) {
@@ -49,7 +49,7 @@ export default function IssueReports({ techId }: { techId?: number }) {
       }
 
       if (showReports) {
-        const data = await getIssueReports();
+        const data = await getTechIssueReports();
         setIssueReportData(data.data);
       }
     } catch (error) {
