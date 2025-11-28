@@ -501,6 +501,107 @@ async function getBuildings() {
     });
   }
 
+  async function getMetricsByArea() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT 
+          ca.AREANAME as areaName,
+          COUNT(s.STATIONID) as totalStations,
+          SUM(sen.bottleSaveCounter) as totalBottlesSaved,
+          AVG(sen.bottleSaveCounter) as avgBottlesSaved,
+        FROM SENSOR sen
+        JOIN STATION s ON sen.STATIONID = s.STATIONID
+        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        GROUP BY ca.AREANAME
+        ORDER BY totalBottlesSaved DESC`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      return { data: result.rows };
+    }).catch((err) => {
+      console.error("Error fetching area metrics:", err);
+      return { data: [] };
+    });
+  }
+
+  async function getMetricsByBuilding() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT 
+          b.BUILDINGNAME as buildingName,
+          COUNT(s.STATIONID) as totalStations,
+          SUM(sen.bottleSaveCounter) as totalBottlesSaved,
+          AVG(sen.bottleSaveCounter) as avgBottlesSaved
+        FROM SENSOR sen
+        JOIN STATION s ON sen.STATIONID = s.STATIONID
+        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+        GROUP BY b.BUILDINGNAME
+        ORDER BY totalBottlesSaved DESC`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      return { data: result.rows };
+    }).catch((err) => {
+      console.error("Error fetching building metrics:", err);
+      return { data: [] };
+    });
+  }
+
+  async function getMetricsByStation() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT 
+          s.STATIONID as stationId,
+          b.BUILDINGNAME as buildingName,
+          ca.AREANAME as areaName,
+          sen.bottleSaveCounter as bottlesSaved,
+        FROM SENSOR sen
+        JOIN STATION s ON sen.STATIONID = s.STATIONID
+        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        WHERE sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
+        ORDER BY sen.bottleSaveCounter DESC`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      return { data: result.rows };
+    }).catch((err) => {
+      console.error("Error fetching station metrics:", err);
+      return { data: [] };
+    });
+  }
+
+  async function getTopPerformers() {
+    return await withOracleDB(async (connection) => {
+      const result = await connection.execute(
+        `SELECT 
+          s.STATIONID as stationId,
+          b.BUILDINGNAME as buildingName,
+          ca.AREANAME as areaName,
+          sen.bottleSaveCounter as bottlesSaved,
+        FROM SENSOR sen
+        JOIN STATION s ON sen.STATIONID = s.STATIONID
+        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        GROUP BY s.STATIONID, b.BUILDINGNAME, ca.AREANAME, sen.bottleSaveCounter
+        HAVING sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
+        ORDER BY sen.bottleSaveCounter DESC`,
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      return { data: result.rows };
+    }).catch((err) => {
+      console.error("Error fetching top performers:", err);
+      return { data: [] };
+    });
+  }
+  
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -519,4 +620,8 @@ module.exports = {
   getCampusAreas,
   getBuildings,
   getFloors,
+  getMetricsByArea,
+  getMetricsByBuilding,
+  getMetricsByStation,
+  getTopPerformers
 };
