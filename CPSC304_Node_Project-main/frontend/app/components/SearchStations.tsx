@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { getStationData } from "../services/api";
+import React, { useState, useEffect } from "react";
+import { getAllStations, getBuildings, getCampusAreas, getFloors } from "../services/api";
 import StationTable from "./StationTable";
 
 interface SearchStations {
@@ -18,91 +18,115 @@ interface SearchStations {
   }
   
 export default function SearchStations() {
-    const [stationData, setStationData] = useState<SearchStations[] | null>(null);
+    const [allStations, setAllStations] = useState<SearchStations[] >([]);
+    const [filteredStations, setFilteredStations] = useState<SearchStations[]>([]);
+  
+    //Filter states
     const [campusArea, setCampusArea] = useState('all');
     const [building, setBuilding] = useState('all');
     const [floor, setFloor] = useState('all');
     const [stationType, setStationType] = useState('all');
+
+    //Filter options
+    const [campusAreas, setCampusAreas] = useState<string[]>([]);
+    const [buildings, setBuildings] = useState<string[]>([]);
+    const [floors, setFloors] = useState<string[]>([]);
   
+    useEffect(() => {
+        loadStations();
+        loadFilterOptions()
+}, []);
     const handleSearch = () => {
+      let filtered = [...allStations];
+
       if (campusArea !== 'all') {
-          const filtered = stationData?.filter(station => station.campusArea === campusArea);
-          setStationData(filtered || null);
+        filtered = filtered?.filter(station => station?.campusArea === campusArea);
       }
       if (building !== 'all') {
-          const filtered = stationData?.filter(station => station.buildingName === building);
-          setStationData(filtered || null);
+        filtered = filtered?.filter(station => station?.buildingName === building);
       }    
       if (floor !== 'all') {
-          const filtered = stationData?.filter(station => station.floor === floor);
-          setStationData(filtered || null);
+        filtered = filtered?.filter(station => station?.floor === floor);
       }
       if (stationType !== 'all') {
-          const filtered = stationData?.filter(station => station.stationType === stationType);
-          setStationData(filtered || null);
+        filtered = filtered?.filter(station => station?.stationType === stationType);
       }
-      setStationData(stationData);
+      setFilteredStations(filtered);
     };
   
     const loadStations = async () => {
       try {
-        const data = await getStationData();
-        setStationData(data.data);
+        const data = await getAllStations();
+        setAllStations(data.data);
+        setFilteredStations(data.data);
       } catch (error) {
         console.error("Error loading stations:", error);
       }
     };
+
+    const loadFilterOptions = async () => {
+        try {
+            const [areasData, buildingData, floorsData] = await Promise.all([
+                getCampusAreas(),
+                getBuildings(),
+                getFloors()
+            ]);
+            setCampusAreas(areasData.data);
+            setBuildings(buildingData.data);
+            setFloors(floorsData.data);
+        } catch (error) {
+            console.error("Error loading filter options:", error);
+        }
+    };
+
   
     return(
         <div>
 <div className="filterContainer1">
-<label htmlFor="">Campus Area</label>
-<select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
+<label htmlFor="campusArea">Campus Area</label>
+<select id="campusArea" value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
   <option value="all">All</option>
-  <option value="North Campus">North Campus</option>
-  <option value="South Campus">South Campus</option>
-  <option value="East Campus">East Campus</option>
-  <option value="West Campus">West Campus</option>
+  {campusAreas.map(area => (
+    <option key={area} value={area}>{area}</option>
+  ))}
   </select>
 
   <label htmlFor="">Station Type</label>
-<select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
+<select id="stationType" value={stationType} onChange={(e) => setStationType(e.target.value)}>
   <option value="all">All</option>
-  <option value="North Campus">Bottle Filler</option>
-  <option value="South Campus">Fountain</option>
+  <option value="Bottle Filler">Bottle Filler</option>
+  <option value="Fountain">Fountain</option>
   </select>
 
   </div>
 <div className="filterContainer2">
-  <label htmlFor="">Building</label>
-<select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
+  <label htmlFor="building">Building</label>
+<select id="buildling" value={building} onChange={(e) => setBuilding(e.target.value)}>
   <option value="all">All</option>
-  <option value="North Campus">Engineering Building</option>
-  <option value="South Campus">Student Union</option>
-  <option value="East Campus">Library</option>
-  <option value="West Campus">Science Hall</option>
+  {buildings.map(bldg => (
+    <option key={bldg} value={bldg}>{bldg}</option>
+  ))}
   </select>
 
   <label htmlFor="">Floor</label>
-<select value={campusArea} onChange={(e) => setCampusArea(e.target.value)}>
+<select id="floor" value={floor} onChange={(e) => setFloor(e.target.value)}>
   <option value="all">All</option>
-  <option value="North Campus">Floor 1</option>
-  <option value="South Campus">Floor 2</option>
-  <option value="East Campus">Floor 3</option>
-  <option value="West Campus">Floor 4</option>
+  {floors.map(fl => (
+    <option key={fl} value={fl}>{fl}</option>
+  ))}
   </select>
   
 </div>
 
-<button onClick={loadStations}>Search Stations</button>
+<button onClick={handleSearch}>Search Stations</button>
 
 <div style={{ marginTop: "20px" }}>
 <h3>Water Stations</h3>
 <p>
   Station data loaded:{" "}
-  {stationData ? `Yes (${stationData.length} items)` : "No"}
+  {filteredStations ? `Yes (${filteredStations.length} items)` : "No"}
 </p>
-<StationTable stationData={stationData} />
+<StationTable stationData={filteredStations} />
 </div>
 </div>
     )
