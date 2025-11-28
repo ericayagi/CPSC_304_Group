@@ -2,11 +2,21 @@ import { useState } from "react";
 
 export default function Metrics({ techId }: { techId: number }) {
   const [metricsData, setMetricsData] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const loadMetrics = () => {
-    // TODO: Connect to API to fetch metrics for techId
-    console.log("Loading metrics for tech:", techId);
-  };
+  const loadMetrics = async () => {
+    setLoading(true);
+  
+    try {
+      const res = await fetch("http://localhost:65535/metrics/technicians-all-areas");
+      const json = await res.json();
+      setMetricsData(json.data || []);
+    } catch (err) {
+      console.error("Failed to load division query:", err);
+    }
+  
+    setLoading(false);
+  };  
 
   return (
     <div>
@@ -14,6 +24,31 @@ export default function Metrics({ techId }: { techId: number }) {
       <button onClick={loadMetrics}>Load Metrics</button>
 
       <div style={{ marginTop: "20px" }}>
+
+        <section style={{ marginBottom: "20px" }}>
+          <h3>Start Tech</h3>
+
+          {loading && <p>Loading...</p>}
+
+          {!loading && metricsData && (
+            <>
+
+              <h4>Technicians who covered all areas:</h4>
+              {metricsData.length === 0 ? (
+                <p>No technicians meet this criteria yet.</p>
+              ) : (
+                <ul>
+                  {metricsData.map((t: any) => (
+                    <li key={t.techID}>
+                      {t.techName} (ID: {t.techID})
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+
         <section style={{ marginBottom: "20px" }}>
           <h3>Solve Rate</h3>
           <p>Overall solve rate: <strong>---%</strong></p>

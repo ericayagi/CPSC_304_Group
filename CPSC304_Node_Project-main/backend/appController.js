@@ -211,6 +211,16 @@ router.post("/pickup-ticket", async (req, res) => {
     const result = await appService.countUnassignedTickets();
     res.json(result);
   }); 
-  
+
+  // division query
+  router.get("/metrics/technicians-all-areas", async (req, res) => {
+    try {
+      const result = await appService.getTechsAllAreas();
+      res.json({ data: result });
+    } catch (err) {
+      console.error("Error running division query:", err);
+      res.status(500).json({ error: "Failed to fetch technician metrics." });
+    }
+  });
 
 module.exports = router;
