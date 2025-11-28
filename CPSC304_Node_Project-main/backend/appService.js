@@ -609,6 +609,54 @@ async function countUnassignedTickets() {
   });
 }
 
+const ALLOWED_FIELDS = {
+  id: "s.stationID",
+  campusArea: "ca.areaName",
+  stationType: `CASE
+      WHEN bf.stationID IS NOT NULL THEN 'Bottle Filler'
+      WHEN f.stationID IS NOT NULL THEN 'Fountain'
+      ELSE 'Unknown'
+   END`,
+  floor: "s.floor",
+  installDate: "TO_CHAR(s.installDate, 'YYYY-MM-DD')",
+  status: "s.status",
+  model: "s.model",
+  buildingName: "b.buildingName",
+  flowRate: "bf.flowRate",
+  hasSensor: "bf.hasSensor",
+  height: "f.height",
+  numberSpouts: "f.numberSpouts"
+};
+
+async function projectStations(selectedFields) {
+  if (!selectedFields || selectedFields.length === 0) {
+    return [];
+  }
+
+  // Validate + convert field list to SQL
+  const fieldsSQL = selectedFields
+    .filter((f) => ALLOWED_FIELDS[f])
+    .map((f) => `${ALLOWED_FIELDS[f]} AS "${f}"`)
+    .join(", ");
+
+  const sql = `
+    SELECT ${fieldsSQL}
+    FROM Station s
+    LEFT JOIN Building b ON s.buildingID = b.buildingID
+    LEFT JOIN CampusArea ca ON b.areaID = ca.areaID
+    LEFT JOIN StationIsA_BottleFiller bf ON s.stationID = bf.stationID
+    LEFT JOIN StationIsA_Fountain f ON s.stationID = f.stationID
+    ORDER BY s.stationID
+  `;
+
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(sql, [], {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+    return result.rows;
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -631,4 +679,5 @@ module.exports = {
   countCompletedTickets,
   countAssignedTickets,
   countUnassignedTickets,
+  projectStations,
 };

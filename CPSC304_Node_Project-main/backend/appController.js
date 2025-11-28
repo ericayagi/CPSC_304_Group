@@ -20,6 +20,14 @@ router.get("/station", async (req, res) => {
   res.json(tableContent);
 });
 
+router.get("/stations/projection", async (req, res) => {
+  const fields = req.query.fields;
+  const selected = fields ? fields.split(",") : [];
+
+  const result = await appService.projectStations(selected);
+  res.json({ data: result });
+});
+
 router.get("/stations/all", async (req, res) => {
     const tableContent = await appService.getAllStations();
     res.json(tableContent);
