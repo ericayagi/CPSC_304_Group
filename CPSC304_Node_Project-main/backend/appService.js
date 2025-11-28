@@ -627,7 +627,7 @@ const ALLOWED_FIELDS = {
   flowRate: "bf.flowRate",
   hasSensor: "bf.hasSensor",
   height: "f.height",
-  numberSpouts: "f.numberSpouts"
+  numberSpouts: "f.numberSpouts",
 };
 
 async function projectStations(selectedFields) {
@@ -666,6 +666,37 @@ function pickRandomWaterTestType() {
   return WATER_TEST_TYPES[index];
 }
 
+async function createWaterTestTicket(reportId, stationId, techId) {
+  return await withOracleDB(async (connection) => {
+    const testType = pickRandomWaterTestType();
+
+    await connection.execute(
+      `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+       VALUES (test_seq.NEXTVAL, :stationId, NULL, TRUNC(SYSDATE), :testType)`,
+      { testId, stationId, testType },
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `INSERT INTO Performs (testID, stationID, techID)
+         VALUES (:testId, :stationId, :techId)`,
+      { testId, stationId, techId },
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationId`,
+      { stationId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error creating water test ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
 
 module.exports = {
   testOracleConnection,
@@ -690,4 +721,5 @@ module.exports = {
   countAssignedTickets,
   countUnassignedTickets,
   projectStations,
+  createWaterTestTicket,
 };
