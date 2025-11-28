@@ -41,6 +41,22 @@ export const deleteIssueReport = async (reportId: number) => {
     return response.json();
 
 }
+
+export const updateIssueReport = async (reportId: number, reportCategory: string, stationID: number) => {
+    const response = await fetch(`${API_BASE_URL}/issue_report/${reportId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },   
+        body: JSON.stringify({ reportCategory, stationID })
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update issue report');
+    }
+    return response.json();
+}
+
+
 export const getStationData = async () => {
   const response = await fetch(`${API_BASE_URL}/station`, {
     method: "GET",
