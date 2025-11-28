@@ -187,4 +187,22 @@ router.post("/pickup-ticket", async (req, res) => {
     res.json(tableContent);
   });
 
+  router.get("/maintenance-tickets/completed/:techId/count", async (req, res) => {
+    const { techId } = req.params;
+    const result = await appService.countCompletedTickets(techId);
+    res.json(result);
+  });
+
+  router.get("/maintenance-tickets/assigned/:techId/count", async (req, res) => {
+    const { techId } = req.params;
+    const result = await appService.countAssignedTickets(techId);
+    res.json(result);
+  });
+
+  router.get("/maintenance-tickets/unassigned/count", async (req, res) => {
+    const result = await appService.countUnassignedTickets();
+    res.json(result);
+  }); 
+  
+
 module.exports = router;
