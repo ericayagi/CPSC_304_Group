@@ -218,7 +218,7 @@ INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
 VALUES (11, '3rd', DATE '2025-04-23', 'operational', 'NewVendor', 103);
 
 INSERT INTO STATION (stationID, floor, installDate, status, model, buildingID)
-VALUES (12, '4th', DATE '2025-08-30', 'operational', 'NewVendor', 100);
+VALUES (12, '4th', DATE '2025-08-30', 'operational', 'NewVendor', 500);
 
 -- Station subtypes
 -- hasSensor is 1 for yes and 0 for no
