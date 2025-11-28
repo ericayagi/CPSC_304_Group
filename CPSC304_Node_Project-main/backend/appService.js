@@ -679,8 +679,8 @@ async function createWaterTestTicket(reportId, stationId, techId) {
 
     await connection.execute(
       `INSERT INTO Performs (testID, stationID, techID)
-         VALUES (:testId, :stationId, :techId)`,
-      { testId, stationId, techId },
+         VALUES (:testId, :stationId, NULL)`,
+      { testId, stationId },
       { autoCommit: false }
     );
 
@@ -761,6 +761,38 @@ async function fetchUnassignedWaterTickets() {
   });
 }
 
+async function pickupWaterTicket(testId, stationId, techId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `UPDATE Performs SET techID = :techId WHERE testID = :testId AND stationID = :stationID`,
+      { testId, stationId, techId },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error picking up water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+async function unpickupWaterTicket(testId, stationId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationId`,
+      { testId, stationId },
+      { autoCommit: false }
+    );
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error unpicking water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+
 module.exports = {
   testOracleConnection,
   fetchStationTableFromDb,
@@ -787,4 +819,6 @@ module.exports = {
   createWaterTestTicket,
   fetchAssignedWaterTickets,
   fetchUnassignedWaterTickets,
+  pickupWaterTicket,
+  unpickupWaterTicket,
 };
