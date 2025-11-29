@@ -7,12 +7,16 @@ interface AreaMetrics {
     totalStations: number;
     totalBottlesSaved: number;
     avgBottlesSaved: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
 }
 
 interface BuildingMetrics {
     buildingId: number;
     buildingName: string;
     totalStations: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
     totalBottlesSaved: number;
     avgBottlesSaved: number;
 }
@@ -139,7 +143,7 @@ export default function EnvironmentTable() {
                       <td>{area.areaName}</td>
                       <td>{area.totalStations}</td>
                       <td>{area.totalBottlesSaved}</td>
-                      <td>{area.avgBottlesSaved}</td>
+                      <td>{Math.round(area.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -165,7 +169,7 @@ export default function EnvironmentTable() {
                       <td>{building.buildingName}</td>
                       <td>{building.totalStations}</td>
                       <td>{building.totalBottlesSaved}</td>
-                      <td>{building.avgBottlesSaved}</td>
+                      <td>{Math.round(building.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
