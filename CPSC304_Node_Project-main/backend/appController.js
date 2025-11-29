@@ -298,6 +298,17 @@ router.get("/metrics/technicians-all-areas", async (req, res) => {
   }
 });
 
+// having query
+router.get("/metrics/overloaded-techs", async (req, res) => {
+  try {
+    const result = await appService.getOverloadedTechs();
+    res.json({ data: result });
+  } catch (err) {
+    console.error("Error loading overloaded tech metrics:", err);
+    res.status(500).json({ error: "Failed to fetch metrics." });
+  }
+});
+
 router.get("/environmental-metrics/by-area", async (req, res) => {
   const result = await appService.getMetricsByArea();
   res.json(result);

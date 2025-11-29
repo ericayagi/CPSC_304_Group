@@ -8,11 +8,20 @@ export default function Metrics({ techId }: { techId: number }) {
     setLoading(true);
   
     try {
-      const res = await fetch("http://localhost:65535/metrics/technicians-all-areas");
-      const json = await res.json();
-      setMetricsData(json.data || []);
+      const [allAreasRes, overloadedRes] = await Promise.all([
+        fetch("http://localhost:65535/metrics/technicians-all-areas"),
+        fetch("http://localhost:65535/metrics/overloaded-techs"),
+      ]);
+
+      const allAreasJson = await allAreasRes.json();
+      const overloadedJson = await overloadedRes.json();
+
+      setMetricsData({
+        allAreas: allAreasJson.data || [],
+        overloaded: overloadedJson.data || [],
+      });
     } catch (err) {
-      console.error("Failed to load division query:", err);
+      console.error("Failed to load metrics:", err);
     }
   
     setLoading(false);
@@ -23,24 +32,45 @@ export default function Metrics({ techId }: { techId: number }) {
       <h2>Metrics & Analytics</h2>
       <button onClick={loadMetrics}>Load Metrics</button>
 
-      <div style={{ marginTop: "20px" }}>
+      <div style={{ marginTop: "40px" }}>
 
-        <section style={{ marginBottom: "20px" }}>
-          <h3>Start Tech</h3>
+        <section style={{ marginBottom: "40px" }}>
+          <h3>Star Techs</h3>
 
           {loading && <p>Loading...</p>}
 
           {!loading && metricsData && (
             <>
-
               <h4>Technicians who covered all areas:</h4>
-              {metricsData.length === 0 ? (
+
+              {metricsData.allAreas.length === 0 ? (
                 <p>No technicians meet this criteria yet.</p>
               ) : (
                 <ul>
-                  {metricsData.map((t: any) => (
+                  {metricsData.allAreas.map((t: any) => (
                     <li key={t.techID}>
                       {t.techName} (ID: {t.techID})
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+
+        <section style={{ marginBottom: "20px" }}>
+          <h3>Overloaded Techs</h3>
+
+          {!loading && metricsData && (
+            <>
+              <h4>Technicians with 2+ open tickets:</h4>
+              {metricsData.overloaded.length === 0 ? (
+                <p>No technicians currently have 2+ open tickets.</p>
+              ) : (
+                <ul>
+                  {metricsData.overloaded.map((row: any) => (
+                    <li key={row.techID + row.buildingName}>
+                      {row.techName} (ID: {row.techID}) — {row.buildingName} — {row.openTickets} open tickets
                     </li>
                   ))}
                 </ul>
