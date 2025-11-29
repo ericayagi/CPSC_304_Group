@@ -333,3 +333,27 @@ export const getUnassignedTicketsCount = async () => {
   );
   return response.json();
 };
+
+export const searchFountainByHeight = async (
+    operator: "<" | ">",
+    height: number
+  ) => {
+    const params = new URLSearchParams({
+      operator,
+      height: height.toString(),
+    });
+  
+    const response = await fetch(
+      `${API_BASE_URL}/accessibility/height-search?${params.toString()}`,
+      {
+        method: "GET",
+      }
+    );
+  
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || "Failed to search fountains by height");
+    }
+  
+    return response.json(); 
+  };

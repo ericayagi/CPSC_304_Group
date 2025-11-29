@@ -1,4 +1,5 @@
 import StationDetailTable from "~/components/StationDetailTable";
+import AccessibilityView from "~/components/AccessibilityView";
 
 export default function StationDetails() {
   return (
@@ -7,6 +8,7 @@ export default function StationDetails() {
       <p>Select attributes and view station projections:</p>
 
       <StationDetailTable />
+      <AccessibilityView /> 
     </div>
   );
 }

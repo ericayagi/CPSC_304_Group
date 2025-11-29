@@ -1078,10 +1078,51 @@ async function fetchAssignedWaterTickets(techId) {
       return { success: false, error: err.message };
     });
   }
+
+  async function searchFountainByHeight(operator, height) {
+    if (operator !== "<" && operator !== ">") {
+      throw new Error("Invalid comparison operator");
+    }
   
+    return await withOracleDB(async (connection) => {
+        const sql = `
+        SELECT
+          f.stationID     AS stationId,
+          f.height        AS height,
+          s.floor         AS floor,
+          b.buildingName  AS buildingName,
+          ca.areaName     AS areaName
+        FROM StationIsA_Fountain f
+        JOIN STATION s      ON f.stationID = s.stationID
+        JOIN BUILDING b     ON s.buildingID = b.buildingID
+        JOIN CAMPUSAREA ca  ON b.areaID = ca.areaID
+        WHERE f.height ${operator === "<" ? "<" : ">"} :height
+        ORDER BY f.height
+      `;
+      
+      const result = await connection.execute(
+        sql,
+        { height },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
   
+      const transformedData = result.rows.map((row) => ({
+        stationId: Number(row.STATIONID),
+        height: Number(row.HEIGHT),
+        floor: row.FLOOR,
+        buildingName: row.BUILDINGNAME,
+        areaName: row.AREANAME,
+      }));
+  
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error searching fountains by height:", err);
+      return { data: [] };
+    });
+  }
 
 module.exports = {
+    searchFountainByHeight,
     closeWaterTicket,
     fetchAssignedWaterTickets,
     fetchUnassignedWaterTickets,
