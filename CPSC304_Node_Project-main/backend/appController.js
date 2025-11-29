@@ -329,46 +329,49 @@ router.get("/environmental-metrics/top-performers", async (req, res) => {
   res.json(result);
 });
 
-  router.get("/environmental-metrics/by-area", async (req, res) => {
-    const result = await appService.getMetricsByArea();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/by-building", async (req, res) => {
-    const result = await appService.getMetricsByBuilding();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/by-station", async (req, res) => {
-    const result = await appService.getMetricsByStation();
-    res.json(result);
-  });
-  
-  router.get("/environmental-metrics/top-performers", async (req, res) => {
-    const result = await appService.getTopPerformers();
-    res.json(result);
-  });
+router.get("/environmental-metrics/by-area", async (req, res) => {
+  const result = await appService.getMetricsByArea();
+  res.json(result);
+});
+
+router.get("/environmental-metrics/by-building", async (req, res) => {
+  const result = await appService.getMetricsByBuilding();
+  res.json(result);
+});
+
+router.get("/environmental-metrics/by-station", async (req, res) => {
+  const result = await appService.getMetricsByStation();
+  res.json(result);
+});
+
+router.get("/environmental-metrics/top-performers", async (req, res) => {
+  const result = await appService.getTopPerformers();
+  res.json(result);
+});
 
 //height search endpoints
 router.get("/accessibility/height-search", async (req, res) => {
-    try {
-      const { operator, height } = req.query;
-  
-      if (operator !== "<" && operator !== ">") {
-        return res.status(400).json({ error: "Invalid comparison operator" });
-      }
-  
-      const numericHeight = Number(height);
-      if (!numericHeight || isNaN(numericHeight) || numericHeight <= 0) {
-        return res.status(400).json({ error: "Invalid height" });
-      }
-  
-      const result = await appService.searchFountainByHeight(operator, numericHeight);
-      return res.json(result);
-    } catch (err) {
-      console.error("Error in /accessibility/height-search:", err);
-      return res.status(500).json({ error: "Internal server error" });
+  try {
+    const { operator, height } = req.query;
+
+    if (operator !== "<" && operator !== ">") {
+      return res.status(400).json({ error: "Invalid comparison operator" });
     }
-  });
-  
+
+    const numericHeight = Number(height);
+    if (!numericHeight || isNaN(numericHeight) || numericHeight <= 0) {
+      return res.status(400).json({ error: "Invalid height" });
+    }
+
+    const result = await appService.searchFountainByHeight(
+      operator,
+      numericHeight
+    );
+    return res.json(result);
+  } catch (err) {
+    console.error("Error in /accessibility/height-search:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 module.exports = router;
