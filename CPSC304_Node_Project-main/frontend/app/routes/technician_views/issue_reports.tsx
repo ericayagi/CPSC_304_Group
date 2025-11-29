@@ -10,7 +10,7 @@ interface IssueReport {
   reportId: number;
   reportDate: string;
   reportCategory: string;
-  stationId: number;
+  stationID: number;
   floor: string;
   buildingName: string;
 }
@@ -37,15 +37,15 @@ export default function IssueReports({ techId }: { techId?: number }) {
 
   const handleCreateTicket = async (
     reportId: number,
-    stationId: number,
+    stationID: number,
     reportCategory: string
   ) => {
     try {
       let result;
       if (reportCategory === "Water quality concern") {
-        result = await createWaterTestTicket(reportId, stationId, techId);
+        result = await createWaterTestTicket(reportId, stationID, techId);
       } else {
-        result = await createTicket(reportId, stationId, reportCategory);
+        result = await createTicket(reportId, stationID, reportCategory);
       }
 
       if (showReports) {

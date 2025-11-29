@@ -89,12 +89,12 @@ async function fetchStationTableFromDb() {
     );
 
     const transformedData = result.rows.map((row) => ({
-      id: row.stationID,
+      id: row.STATIONID,
       floor: row.FLOOR,
       installDate: row.INSTALLDATE,
       status: row.STATUS,
       model: row.MODEL,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -114,17 +114,17 @@ async function fetchIssueReportForUser(userId) {
       { userId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-
+    
     const transformedData = result.rows.map((row) => ({
       reportId: Number(row.REPORTID),
       reportDate: row.REPORTDATE,
       reportCategory: row.REPORTCATEGORY,
       stationID: Number(row.STATIONID),
-      userID: Number(row.USERID),
+      userID: row.USERID,
       floor: row.FLOOR,
       buildingName: row.BUILDINGNAME,
     }));
-
+    console.log("stuff", transformedData);
     return { data: transformedData };
   }).catch((err) => {
     console.error("Error fetching issue reports:", err);
@@ -152,9 +152,9 @@ async function fetchIssueReportForStationTableFromDb() {
       reportId: Number(row.REPORTID),
       reportDate: row.REPORTDATE,
       reportCategory: row.REPORTCATEGORY,
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -215,7 +215,7 @@ async function createIssueReport(reportCategory, stationID, userID) {
       { stationID: stationID },
       { autoCommit: false }
     );
-
+    
     await connection.commit();
     return { success: true };
   }).catch((err) => {
@@ -298,9 +298,9 @@ async function fetchAssignedMaintenanceTickets(techId) {
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -552,7 +552,6 @@ async function getFilteredStations(filters = {}) {
     const result = await connection.execute(query, userSelects, {
       outFormat: oracledb.OUT_FORMAT_OBJECT,
     });
-    console.log("bsta", result);
     const transformedData = result.rows.map((row) => ({
       id: row.ID,
       campusArea: row.CAMPUSAREA,
@@ -961,7 +960,7 @@ async function fetchUnassignedWaterTickets() {
 
     const transformedData = result.rows.map((row) => ({
       testId: Number(row.TESTID),
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       testType: row.TESTTYPE,
       dateCollected: row.DATECOLLECTED,
       floor: row.FLOOR,
