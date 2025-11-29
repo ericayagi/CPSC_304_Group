@@ -861,10 +861,11 @@ async function getTopPerformers() {
           ca.AREANAME as areaName,
           sen.bottleSaveCounter as bottlesSaved
         FROM SENSOR sen
-        JOIN STATION s ON sen.stationID = s.stationID
-        JOIN BUILDING b ON s.buildingID = b.buildingID
-        JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
-        GROUP BY s.stationID, b.buildingName, ca.AREANAME, sen.bottleSaveCounter
+        JOIN STATION s ON sen.STATIONID = s.STATIONID
+        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
+        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        WHERE ROWNUM = 1
+        GROUP BY s.STATIONID, b.BUILDINGNAME, ca.AREANAME, sen.bottleSaveCounter
         HAVING sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
         [],
