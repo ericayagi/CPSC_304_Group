@@ -758,6 +758,28 @@ async function getTechsAllAreas() {
   });
 }
 
+async function getOverloadedTechs() {
+  const sql = `
+    SELECT
+      t.techID AS "techID",
+      t.techName AS "techName",
+      COUNT(*) AS "openTickets"
+    FROM MAINTENANCE_TICKET mt
+    JOIN TECHNICIAN t ON mt.techID = t.techID
+    WHERE mt.ticketStatus != 'COMPLETED'
+    GROUP BY t.techID, t.techName
+    HAVING COUNT(*) >= 2
+    ORDER BY "openTickets" DESC
+  `;
+
+  return await withOracleDB(async (conn) => {
+    const result = await conn.execute(sql, [], {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+    return result.rows || [];
+  });
+}
+
 async function getMetricsByArea() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
@@ -1096,4 +1118,5 @@ module.exports = {
   countUnassignedTickets,
   projectStations,
   getTechsAllAreas,
+  getOverloadedTechs,
 };
