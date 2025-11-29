@@ -790,7 +790,6 @@ async function getMetricsByArea() {
     });
   }
 
-
 async function getMetricsByBuilding() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
@@ -960,11 +959,12 @@ async function fetchAssignedWaterTickets(techId) {
     return await withOracleDB(async (connection) => {
       await connection.execute(
         `INSERT INTO Performs (testID, stationID, techID)
-         VALUES (:testId, :stationID, :techId)`,
-        { testId, stationID, techId },
-        { autoCommit: true }
+         VALUES (:testId, :stationId, :techId)`,
+        { testId, stationId, techId },
+        { autoCommit: false }
       );
   
+      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error picking up water ticket:", err);
@@ -975,11 +975,11 @@ async function fetchAssignedWaterTickets(techId) {
   async function unpickupWaterTicket(testId, stationID) {
     return await withOracleDB(async (connection) => {
       await connection.execute(
-        `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationID`,
-        { testId, stationID },
-        { autoCommit: true }
+        `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationId`,
+        { testId, stationId },
+        { autoCommit: false }
       );
-      
+      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error unpicking water ticket:", err);
