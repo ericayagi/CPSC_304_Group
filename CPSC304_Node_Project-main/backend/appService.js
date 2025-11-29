@@ -76,12 +76,12 @@ async function fetchStationTableFromDb() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
       `SELECT 
-          s.STATIONID,
+          s.stationID,
           s.FLOOR, 
           s.INSTALLDATE,
           s.STATUS,
           s.MODEL,
-          b.BUILDINGNAME
+          b.buildingName
         FROM Station s, Building b
         WHERE s.buildingid = b.buildingid`,
       [],
@@ -89,12 +89,12 @@ async function fetchStationTableFromDb() {
     );
 
     const transformedData = result.rows.map((row) => ({
-      id: row.STATIONID,
+      id: row.stationID,
       floor: row.FLOOR,
       installDate: row.INSTALLDATE,
       status: row.STATUS,
       model: row.MODEL,
-      buildingName: row.BUILDINGNAME,
+      buildingName: row.buildingName,
     }));
 
     return { data: transformedData };
@@ -106,11 +106,11 @@ async function fetchStationTableFromDb() {
 async function fetchIssueReportForUser(userId) {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
-        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, irm.userID, s.floor, b.buildingname, s.status
+        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, irm.userID, s.floor, b.buildingname, s.status
           FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
-          WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid
+          WHERE irm.stationID = s.stationID AND b.buildingid = s.buildingid
           AND irm.userID = :userId
-          ORDER BY irm.reportDate`,
+          ORDER BY irm.reportDate DESC`,
         { userId },
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
@@ -119,10 +119,10 @@ async function fetchIssueReportForUser(userId) {
         reportId: Number(row.REPORTID),
         reportDate: row.REPORTDATE,
         reportCategory: row.REPORTCATEGORY,
-        stationId: Number(row.STATIONID),
+        stationID: Number(row.stationID),
         userID: Number(row.USERID),
         floor: row.FLOOR,
-        buildingName: row.BUILDINGNAME,
+        buildingName: row.buildingName,
       }));
   
       return { data: transformedData };
@@ -136,9 +136,9 @@ async function fetchIssueReportForUser(userId) {
   async function fetchIssueReportForStationTableFromDb() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
-        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationid, s.floor, b.buildingname, s.status
+        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, s.floor, b.buildingname, s.status
         FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
-        WHERE irm.stationid = s.stationid AND b.buildingid = s.buildingid
+        WHERE irm.stationID = s.stationID AND b.buildingid = s.buildingid
         AND NOT EXISTS (
           SELECT t.reportID
           FROM MAINTENANCE_TICKET t
@@ -153,9 +153,9 @@ async function fetchIssueReportForUser(userId) {
       reportId: Number(row.REPORTID),
       reportDate: row.REPORTDATE,
       reportCategory: row.REPORTCATEGORY,
-      stationId: Number(row.STATIONID),
+      stationID: Number(row.stationID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME,
+      buildingName: row.buildingName,
     }));
 
     return { data: transformedData };
@@ -172,8 +172,8 @@ async function createIssueReport(reportCategory, stationID, userID) {
         // Check if a water test already exists for this station today
         const existingTest = await connection.execute(
           `SELECT testID FROM WATER_QUALITY_TEST_MAIN
-           WHERE stationID = :stationId AND dateCollected = TRUNC(SYSDATE)`,
-          { stationId: stationID },
+           WHERE stationID = :stationID AND dateCollected = TRUNC(SYSDATE)`,
+          { stationID: stationID },
           { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -188,14 +188,14 @@ async function createIssueReport(reportCategory, stationID, userID) {
   
         await connection.execute(
           `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
-           VALUES (test_seq.NEXTVAL, :stationId, NULL, TRUNC(SYSDATE), :testType)`,
-          { stationId: stationID, testType },
+           VALUES (test_seq.NEXTVAL, :stationID, NULL, TRUNC(SYSDATE), :testType)`,
+          { stationID: stationID, testType },
           { autoCommit: false }
         );
   
         await connection.execute(
-          `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationId`,
-          { stationId: stationID },
+          `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationID`,
+          { stationID: stationID },
           { autoCommit: false }
         );
   
@@ -212,8 +212,8 @@ async function createIssueReport(reportCategory, stationID, userID) {
       );
 
       await connection.execute(
-        `UPDATE STATION SET status = 'issue' WHERE stationID = :stationId`,
-        { stationId: stationID },
+        `UPDATE STATION SET status = 'issue' WHERE stationID = :stationID`,
+        { stationID: stationID },
         { autoCommit: false }
       );
 
@@ -258,18 +258,18 @@ async function updateIssueReport(reportID, reportCategory, stationID) {
   });
 }
 
-async function createMaintenanceTicket(reportId, stationId, reportCategory) {
+async function createMaintenanceTicket(reportId, stationID, reportCategory) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
       `INSERT INTO MAINTENANCE_TICKET (ticketID, ticketStatus, reportCategory, serviceDate, techID, stationID, reportID)
-         VALUES (ticket_seq.NEXTVAL, 'NEW', :reportCategory, NULL, NULL, :stationId, :reportID)`,
-      [reportCategory, stationId, reportId],
+         VALUES (ticket_seq.NEXTVAL, 'NEW', :reportCategory, NULL, NULL, :stationID, :reportID)`,
+      [reportCategory, stationID, reportId],
       { autoCommit: false }
     );
 
     await connection.execute(
-      `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :stationId`,
-      [stationId],
+      `UPDATE STATION SET status = 'in-maintenance' WHERE stationID = :stationID`,
+      [stationID],
       { autoCommit: false }
     );
 
@@ -300,9 +300,9 @@ async function fetchAssignedMaintenanceTickets(techId) {
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
-      stationId: Number(row.STATIONID),
+      stationID: Number(row.stationID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME,
+      buildingName: row.buildingName,
     }));
 
     return { data: transformedData };
@@ -330,9 +330,9 @@ async function fetchUnassignedMaintenanceTickets() {
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
-      stationId: Number(row.STATIONID),
+      stationID: Number(row.stationID),
       floor: row.FLOOR,
-      buildingName: row.BUILDINGNAME,
+      buildingName: row.buildingName,
     }));
 
     return { data: transformedData };
@@ -529,7 +529,7 @@ async function getFilteredStations(filters = {}) {
     }
 
     query = `SELECT 
-            s.STATIONID as id,
+            s.stationID as id,
             ca.AREANAME as campusArea,
             CASE
                 WHEN bf.stationID IS NOT NULL THEN 'Bottle Filler'
@@ -540,12 +540,12 @@ async function getFilteredStations(filters = {}) {
             TO_CHAR(s.INSTALLDATE, 'YYYY-MM-DD') as installDate,
             s.STATUS,
             s.MODEL,
-            b.BUILDINGNAME
+            b.buildingName
           FROM Station s
           LEFT JOIN BUILDING b ON s.buildingid = b.buildingid
           LEFT JOIN CAMPUSAREA ca ON b.areaid = ca.areaid
-          LEFT JOIN StationIsA_BottleFiller bf ON s.stationid = bf.stationid
-          LEFT JOIN StationIsA_Fountain f ON s.stationid = f.stationid`;
+          LEFT JOIN StationIsA_BottleFiller bf ON s.stationID = bf.stationID
+          LEFT JOIN StationIsA_Fountain f ON s.stationID = f.stationID`;
 
     if (conditions.length > 0) {
       query += `\n WHERE ${conditions.join(" AND ")}`;
@@ -563,7 +563,7 @@ async function getFilteredStations(filters = {}) {
       installDate: row.INSTALLDATE,
       status: row.STATUS,
       model: row.MODEL,
-      buildingName: row.BUILDINGNAME,
+      buildingName: row.buildingName,
     }));
 
     return { data: transformedData };
@@ -605,7 +605,7 @@ async function getBuildings() {
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
 
-    const buildings = result.rows.map((row) => row.BUILDINGNAME);
+    const buildings = result.rows.map((row) => row.buildingName);
     return { data: buildings };
   }).catch((err) => {
     console.error("Error fetching buildings:", err);
@@ -785,128 +785,129 @@ async function getMetricsByArea() {
       const result = await connection.execute(
         `SELECT 
           ca.AREANAME as areaName,
-          COUNT(s.STATIONID) as totalStations,
+          COUNT(s.stationID) as totalStations,
           SUM(sen.bottleSaveCounter) as totalBottlesSaved,
           AVG(sen.bottleSaveCounter) as avgBottlesSaved
         FROM SENSOR sen
-        JOIN STATION s ON sen.STATIONID = s.STATIONID
-        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
-        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        JOIN STATION s ON sen.stationID = s.stationID
+        JOIN BUILDING b ON s.buildingID = b.buildingID
+        JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
         GROUP BY ca.AREANAME
         ORDER BY totalBottlesSaved DESC`,
-      [],
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
 
-    const transformedData = result.rows.map((row) => ({
-      areaName: row.AREANAME,
-      totalStations: Number(row.TOTALSTATIONS),
-      totalBottlesSaved: Number(row.TOTALBOTTLESSAVED),
-      avgBottlesSaved: Number(row.AVGBOTTLESSAVED),
-    }));
+      const transformedData = result.rows.map(row => ({
+        areaName: row.AREANAME,
+        totalStations: row.TOTALSTATIONS,
+        totalBottlesSaved: row.TOTALBOTTLESSAVED,
+        avgBottlesSaved: row.AVGBOTTLESSAVED
+      }));
 
-    return { data: transformedData };
-  }).catch((err) => {
-    console.error("Error fetching area metrics:", err);
-    return { data: [] };
-  });
-}
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error fetching area metrics:", err);
+      return { data: [] };
+    });
+  }
+
 
 async function getMetricsByBuilding() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
         `SELECT 
-          b.BUILDINGNAME as buildingName,
-          COUNT(s.STATIONID) as totalStations,
+          b.buildingName as buildingName,
+          COUNT(s.stationID) as totalStations,
           SUM(sen.bottleSaveCounter) as totalBottlesSaved,
           AVG(sen.bottleSaveCounter) as avgBottlesSaved
         FROM SENSOR sen
-        JOIN STATION s ON sen.STATIONID = s.STATIONID
-        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
-        GROUP BY b.BUILDINGNAME
+        JOIN STATION s ON sen.stationID = s.stationID
+        JOIN BUILDING b ON s.buildingID = b.buildingID
+        GROUP BY b.buildingName
         ORDER BY totalBottlesSaved DESC`,
-      [],
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const transformedData = result.rows.map(row => ({
+        buildingName: row.BUILDINGNAME,
+        totalStations: row.TOTALSTATIONS,
+        totalBottlesSaved: row.TOTALBOTTLESSAVED,
+        avgBottlesSaved: row.AVGBOTTLESSAVED
+      }));
 
-    const transformedData = result.rows.map((row) => ({
-      buildingName: row.BUILDINGNAME,
-      totalStations: Number(row.TOTALSTATIONS),
-      totalBottlesSaved: Number(row.TOTALBOTTLESSAVED),
-      avgBottlesSaved: Number(row.AVGBOTTLESSAVED),
-    }));
-
-    return { data: transformedData };
-  }).catch((err) => {
-    console.error("Error fetching building metrics:", err);
-    return { data: [] };
-  });
-}
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error fetching building metrics:", err);
+      return { data: [] };
+    });
+  }
 
 async function getMetricsByStation() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
         `SELECT 
-          s.STATIONID as stationId,
-          b.BUILDINGNAME as buildingName,
+          s.stationID as stationID,
+          b.buildingName as buildingName,
           ca.AREANAME as areaName,
           sen.bottleSaveCounter as bottlesSaved
         FROM SENSOR sen
-        JOIN STATION s ON sen.STATIONID = s.STATIONID
-        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
-        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        JOIN STATION s ON sen.stationID = s.stationID
+        JOIN BUILDING b ON s.buildingID = b.buildingID
+        JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
         ORDER BY sen.bottleSaveCounter DESC`,
-      [],
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const transformedData = result.rows.map(row => ({
+        stationId: row.STATIONID,
+        buildingName: row.BUILDINGNAME,
+        areaName: row.AREANAME,
+        bottlesSaved: row.BOTTLESSAVED
+      }));
 
-    const transformedData = result.rows.map((row) => ({
-      stationId: Number(row.STATIONID),
-      buildingName: row.BUILDINGNAME,
-      areaName: row.AREANAME,
-      bottlesSaved: Number(row.BOTTLESSAVED),
-    }));
-
-    return { data: transformedData };
-  }).catch((err) => {
-    console.error("Error fetching station metrics:", err);
-    return { data: [] };
-  });
-}
+      return { data: transformedData };
+    }).catch((err) => {
+      console.error("Error fetching station metrics:", err);
+      return { data: [] };
+    });
+  }
 
 async function getTopPerformers() {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
         `SELECT 
-          s.STATIONID as stationId,
-          b.BUILDINGNAME as buildingName,
+          s.stationID as stationID,
+          b.buildingName as buildingName,
           ca.AREANAME as areaName,
           sen.bottleSaveCounter as bottlesSaved
         FROM SENSOR sen
-        JOIN STATION s ON sen.STATIONID = s.STATIONID
-        JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
-        JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
-        WHERE ROWNUM = 1
-        GROUP BY s.STATIONID, b.BUILDINGNAME, ca.AREANAME, sen.bottleSaveCounter
+        JOIN STATION s ON sen.stationID = s.stationID
+        JOIN BUILDING b ON s.buildingID = b.buildingID
+        JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
+        GROUP BY s.stationID, b.buildingName, ca.AREANAME, sen.bottleSaveCounter
         HAVING sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
-      [],
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+        [],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+  
+      const transformedData = result.rows.map(row => ({
+        stationId: row.STATIONID,
+        buildingName: row.BUILDINGNAME,
+        areaName: row.AREANAME,
+        bottlesSaved: row.BOTTLESSAVED
+      }));
 
-    const transformedData = result.rows.map((row) => ({
-      stationId: Number(row.STATIONID),
-      buildingName: row.BUILDINGNAME,
-      areaName: row.AREANAME,
-      bottlesSaved: Number(row.BOTTLESSAVED),
-    }));
-
-    return { data: transformedData };
-  }).catch((err) => {
-    console.error("Error fetching top performers:", err);
-    return { data: [] };
-  });
-}
+      return { data: transformedData };
+      
+    }).catch((err) => {
+      console.error("Error fetching top performers:", err);
+      return { data: [] };
+    });
+  }
 
   
   const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
@@ -933,11 +934,11 @@ async function fetchAssignedWaterTickets(techId) {
   
       const transformedData = result.rows.map((row) => ({
         testId: Number(row.TESTID),
-        stationId: Number(row.STATIONID),
+        stationID: Number(row.stationID),
         testType: row.TESTTYPE,
         dateCollected: row.DATECOLLECTED,
         floor: row.FLOOR,
-        buildingName: row.BUILDINGNAME,
+        buildingName: row.buildingName,
       }));
   
       return { data: transformedData };
@@ -964,11 +965,11 @@ async function fetchAssignedWaterTickets(techId) {
   
       const transformedData = result.rows.map((row) => ({
         testId: Number(row.TESTID),
-        stationId: Number(row.STATIONID),
+        stationID: Number(row.stationID),
         testType: row.TESTTYPE,
         dateCollected: row.DATECOLLECTED,
         floor: row.FLOOR,
-        buildingName: row.BUILDINGNAME,
+        buildingName: row.buildingName,
       }));
   
       return { data: transformedData };
@@ -977,16 +978,15 @@ async function fetchAssignedWaterTickets(techId) {
       return { data: [] };
     });
   }
-  async function pickupWaterTicket(testId, stationId, techId) {
+  async function pickupWaterTicket(testId, stationID, techId) {
     return await withOracleDB(async (connection) => {
       await connection.execute(
         `INSERT INTO Performs (testID, stationID, techID)
-         VALUES (:testId, :stationId, :techId)`,
-        { testId, stationId, techId },
-        { autoCommit: false }
+         VALUES (:testId, :stationID, :techId)`,
+        { testId, stationID, techId },
+        { autoCommit: true }
       );
   
-      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error picking up water ticket:", err);
@@ -994,14 +994,14 @@ async function fetchAssignedWaterTickets(techId) {
     });
   }
   
-  async function unpickupWaterTicket(testId, stationId) {
+  async function unpickupWaterTicket(testId, stationID) {
     return await withOracleDB(async (connection) => {
       await connection.execute(
-        `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationId`,
-        { testId, stationId },
-        { autoCommit: false }
+        `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationID`,
+        { testId, stationID },
+        { autoCommit: true }
       );
-      await connection.commit();
+      
       return { success: true };
     }).catch((err) => {
       console.error("Error unpicking water ticket:", err);
@@ -1028,12 +1028,12 @@ async function fetchAssignedWaterTickets(techId) {
     }
   }
   
-  async function closeWaterTicket(testId, stationId, resultValue) {
+  async function closeWaterTicket(testId, stationID, resultValue) {
     return await withOracleDB(async (connection) => {
       const testResult = await connection.execute(
         `SELECT testType FROM WATER_QUALITY_TEST_MAIN
-         WHERE testID = :testId AND stationID = :stationId`,
-        { testId, stationId },
+         WHERE testID = :testId AND stationID = :stationID`,
+        { testId, stationID },
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
   
@@ -1058,16 +1058,16 @@ async function fetchAssignedWaterTickets(techId) {
       await connection.execute(
         `UPDATE WATER_QUALITY_TEST_MAIN
          SET waterQualityResult = :resultString
-         WHERE testID = :testId AND stationID = :stationId`,
-        { resultString, testId, stationId },
+         WHERE testID = :testId AND stationID = :stationID`,
+        { resultString, testId, stationID },
         { autoCommit: false }
       );
 
       const newStatus = inRangeFlag === "Y" ? "operational" : "out-of-service";
 
       await connection.execute(
-        `UPDATE STATION SET status = :newStatus WHERE stationID = :stationId`,
-        { newStatus, stationId },
+        `UPDATE STATION SET status = :newStatus WHERE stationID = :stationID`,
+        { newStatus, stationID },
         { autoCommit: false }
       );
   

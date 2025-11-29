@@ -2,6 +2,7 @@ import {useState,useEffect} from "react";
 import {getMetricsByArea, getMetricsByBuilding, getMetricsByStation, getTopPerformers} from "../services/api";
 
 interface AreaMetrics {
+    areaId: number;
     areaName: string;
     totalStations: number;
     totalBottlesSaved: number;
@@ -9,6 +10,7 @@ interface AreaMetrics {
 }
 
 interface BuildingMetrics {
+    buildingId: number;
     buildingName: string;
     totalStations: number;
     totalBottlesSaved: number;
@@ -23,6 +25,7 @@ interface StationMetrics {
 }
 
 export default function EnvironmentTable() {
+
     const [activeTab, setActiveTab] = useState<'area' | 'building' | 'station'>('area');
     const [areaData, setAreaData] = useState<AreaMetrics[]>([]);
     const [buildingData, setBuildingData] = useState<BuildingMetrics[]>([]);
@@ -39,16 +42,24 @@ export default function EnvironmentTable() {
         try {
             if (activeTab === 'area') {
                 const response = await getMetricsByArea();
+                console.log('Area response:', response);
+                console.log('Area data:', response.data);
                 setAreaData(response.data);
             } else if (activeTab === 'building') {
                 const response = await getMetricsByBuilding();
+                console.log('Building response:', response);
+
                 setBuildingData(response.data);
             } else if (activeTab === 'station') {
                 const response = await getMetricsByStation();
+                console.log('Station response:', response);
+
                 setStationData(response.data);
             }
 
             const topResponse = await getTopPerformers();
+            console.log('Top performers response:', topResponse);
+            console.log('Top performers data:', topResponse.data);
             setTopPerformers(topResponse.data);
         } catch (error) {
             console.error("Error loading data:", error);
@@ -61,9 +72,8 @@ export default function EnvironmentTable() {
         <div>
         <div className="env-metrics-dashboard">
             <h2>Environmental Impact Dashboard</h2>
-            
             <div className="top-performers">
-            <h3>Top Performing Station</h3>
+            <h3>Top Performing Stations</h3>
             <table>
               <thead>
                 <tr>
@@ -82,10 +92,9 @@ export default function EnvironmentTable() {
                     <td>{station.bottlesSaved}</td>
                   </tr>
                 ))}
-              </tbody>
+                </tbody>
             </table>
           </div>
-
             </div>
             <div className="tabs">
         <button 
@@ -114,7 +123,7 @@ export default function EnvironmentTable() {
         <>
         {activeTab === 'area' && (
             <div className="metrics-table">
-              <h3>Metrics by Campus Area</h3>
+              <h3>Impact by Campus Area</h3>
               <table>
                 <thead>
                   <tr>
@@ -126,11 +135,11 @@ export default function EnvironmentTable() {
                 </thead>
                 <tbody>
                   {areaData.map((area) => (
-                    <tr key={area.areaName}>
+                    <tr key={area.areaId}>
                       <td>{area.areaName}</td>
                       <td>{area.totalStations}</td>
                       <td>{area.totalBottlesSaved}</td>
-                      <td>{Math.round(area.avgBottlesSaved)}</td>
+                      <td>{area.avgBottlesSaved}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -140,7 +149,7 @@ export default function EnvironmentTable() {
 
           {activeTab === 'building' && (
             <div className="metrics-table">
-              <h3>Metrics by Building</h3>
+              <h3>Impact by Building</h3>
               <table>
                 <thead>
                   <tr>
@@ -152,11 +161,11 @@ export default function EnvironmentTable() {
                 </thead>
                 <tbody>
                   {buildingData.map((building) => (
-                    <tr key={building.buildingName}>
+                    <tr key={building.buildingId}>
                       <td>{building.buildingName}</td>
                       <td>{building.totalStations}</td>
                       <td>{building.totalBottlesSaved}</td>
-                      <td>{Math.round(building.avgBottlesSaved)}</td>
+                      <td>{building.avgBottlesSaved}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -166,7 +175,8 @@ export default function EnvironmentTable() {
 
           {activeTab === 'station' && (
             <div className="metrics-table">
-              <h3>Metrics by Station</h3>
+
+              <h3>Impact by Station</h3>
               <table>
                 <thead>
                   <tr>
@@ -177,7 +187,7 @@ export default function EnvironmentTable() {
                   </tr>
                 </thead>
                 <tbody>
-                  {stationData.map((station) => (
+              {stationData.map((station) => (
                     <tr key={station.stationId}>
                       <td>{station.stationId}</td>
                       <td>{station.buildingName}</td>
@@ -185,8 +195,11 @@ export default function EnvironmentTable() {
                       <td>{station.bottlesSaved}</td>
                     </tr>
                   ))}
-                </tbody>
+                
+              </tbody>
+                
               </table>
+              
             </div>
           )}
         
