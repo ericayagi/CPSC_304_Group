@@ -12,8 +12,8 @@ The system promotes sustainability, improves accessibility, and streamlines main
 ![ER Diagram](picture/er_diagram.png)
 
 ## Notes
-* All milestone pdfs are stored in the **/milestone_pdf** directory.
-* For timeline and group workload breakdown, please see **group43_timeline.csv** in the **/milestone_pdf** directory.
+* All milestone files are stored in the **/milestone_files** directory.
+* For timeline and group workload breakdown, please see **group43_timeline.csv** in the **/milestone_files** directory.
 
 
 ### Instructions how to start up project!
