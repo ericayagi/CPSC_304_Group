@@ -4,15 +4,15 @@ import {getMetricsByArea, getMetricsByBuilding, getMetricsByStation, getTopPerfo
 interface AreaMetrics {
     areaName: string;
     totalStations: number;
-    totalBottleSaved: number;
-    avgBottleSaved: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
 }
 
 interface BuildingMetrics {
     buildingName: string;
     totalStations: number;
-    totalBottleSaved: number;
-    avgBottleSaved: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
 }
 
 interface StationMetrics {
@@ -23,6 +23,8 @@ interface StationMetrics {
 }
 
 export default function EnvironmentTable() {
+    console.log('EnvironmentTable rendered'); 
+
     const [activeTab, setActiveTab] = useState<'area' | 'building' | 'station'>('area');
     const [areaData, setAreaData] = useState<AreaMetrics[]>([]);
     const [buildingData, setBuildingData] = useState<BuildingMetrics[]>([]);
@@ -39,17 +41,25 @@ export default function EnvironmentTable() {
         try {
             if (activeTab === 'area') {
                 const response = await getMetricsByArea();
+                console.log('Area response:', response);
+                console.log('Area data:', response.data);
                 setAreaData(response.data);
             } else if (activeTab === 'building') {
                 const response = await getMetricsByBuilding();
+                console.log('Building response:', response);
+
                 setBuildingData(response.data);
             } else if (activeTab === 'station') {
                 const response = await getMetricsByStation();
+                console.log('Station response:', response);
+
                 setStationData(response.data);
             }
 
-            const topResponse = await getTopPerformers();
-            setTopPerformers(topResponse.data);
+            // const topResponse = await getTopPerformers();
+            // console.log('Top performers response:', topResponse);
+            // console.log('Top performers data:', topResponse.data);
+            // setTopPerformers(topResponse.data);
         } catch (error) {
             console.error("Error loading data:", error);
         } finally {
@@ -73,7 +83,7 @@ export default function EnvironmentTable() {
                   <th>Bottles Saved</th>
                 </tr>
               </thead>
-              <tbody>
+              {/* <tbody>
                 {topPerformers.map((station) => (
                   <tr key={station.stationId}>
                     <td>{station.stationId}</td>
@@ -82,7 +92,7 @@ export default function EnvironmentTable() {
                     <td>{station.bottlesSaved}</td>
                   </tr>
                 ))}
-              </tbody>
+              </tbody> */}
             </table>
           </div>
 
@@ -129,8 +139,8 @@ export default function EnvironmentTable() {
                     <tr key={area.areaName}>
                       <td>{area.areaName}</td>
                       <td>{area.totalStations}</td>
-                      <td>{area.totalBottleSaved}</td>
-                      <td>{Math.round(area.avgBottleSaved)}</td>
+                      <td>{area.totalBottlesSaved}</td>
+                      <td>{Math.round(area.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -155,8 +165,8 @@ export default function EnvironmentTable() {
                     <tr key={building.buildingName}>
                       <td>{building.buildingName}</td>
                       <td>{building.totalStations}</td>
-                      <td>{building.totalBottleSaved}</td>
-                      <td>{Math.round(building.avgBottleSaved)}</td>
+                      <td>{building.totalBottlesSaved}</td>
+                      <td>{Math.round(building.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
