@@ -772,17 +772,23 @@ async function getMetricsByArea() {
         JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
         GROUP BY ca.AREANAME
         ORDER BY totalBottlesSaved DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      return { data: result.rows };
-    }).catch((err) => {
-      console.error("Error fetching area metrics:", err);
-      return { data: [] };
-    });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
+    const transformedData = result.rows.map((row) => ({
+      areaName: row.AREANAME,
+      totalStations: Number(row.TOTALSTATIONS),
+      totalBottlesSaved: Number(row.TOTALBOTTLESSAVED),
+      avgBottlesSaved: Number(row.AVGBOTTLESSAVED),
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching area metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getMetricsByBuilding() {
     return await withOracleDB(async (connection) => {
@@ -797,16 +803,23 @@ async function getMetricsByBuilding() {
         JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
         GROUP BY b.BUILDINGNAME
         ORDER BY totalBottlesSaved DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      return { data: result.rows };
-    }).catch((err) => {
-      console.error("Error fetching building metrics:", err);
-      return { data: [] };
-    });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      buildingName: row.BUILDINGNAME,
+      totalStations: Number(row.TOTALSTATIONS),
+      totalBottlesSaved: Number(row.TOTALBOTTLESSAVED),
+      avgBottlesSaved: Number(row.AVGBOTTLESSAVED),
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching building metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getMetricsByStation() {
     return await withOracleDB(async (connection) => {
@@ -822,16 +835,23 @@ async function getMetricsByStation() {
         JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
         WHERE sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      return { data: result.rows };
-    }).catch((err) => {
-      console.error("Error fetching station metrics:", err);
-      return { data: [] };
-    });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      stationId: Number(row.STATIONID),
+      buildingName: row.BUILDINGNAME,
+      areaName: row.AREANAME,
+      bottlesSaved: Number(row.BOTTLESSAVED),
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching station metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getTopPerformers() {
     return await withOracleDB(async (connection) => {
@@ -845,19 +865,27 @@ async function getTopPerformers() {
         JOIN STATION s ON sen.STATIONID = s.STATIONID
         JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
         JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
+        WHERE ROWNUM = 1
         GROUP BY s.STATIONID, b.BUILDINGNAME, ca.AREANAME, sen.bottleSaveCounter
         HAVING sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      return { data: result.rows };
-    }).catch((err) => {
-      console.error("Error fetching top performers:", err);
-      return { data: [] };
-    });
-  }
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      stationId: Number(row.STATIONID),
+      buildingName: row.BUILDINGNAME,
+      areaName: row.AREANAME,
+      bottlesSaved: Number(row.BOTTLESSAVED),
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching top performers:", err);
+    return { data: [] };
+  });
+}
 
   
   const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
@@ -934,9 +962,10 @@ async function fetchAssignedWaterTickets(techId) {
         `INSERT INTO Performs (testID, stationID, techID)
          VALUES (:testId, :stationId, :techId)`,
         { testId, stationId, techId },
-        { autoCommit: true }
+        { autoCommit: false }
       );
   
+      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error picking up water ticket:", err);
@@ -949,9 +978,9 @@ async function fetchAssignedWaterTickets(techId) {
       await connection.execute(
         `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationId`,
         { testId, stationId },
-        { autoCommit: true }
+        { autoCommit: false }
       );
-      
+      await connection.commit();
       return { success: true };
     }).catch((err) => {
       console.error("Error unpicking water ticket:", err);

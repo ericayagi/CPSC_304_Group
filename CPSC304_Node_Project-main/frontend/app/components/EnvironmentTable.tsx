@@ -4,15 +4,15 @@ import {getMetricsByArea, getMetricsByBuilding, getMetricsByStation, getTopPerfo
 interface AreaMetrics {
     areaName: string;
     totalStations: number;
-    totalBottleSaved: number;
-    avgBottleSaved: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
 }
 
 interface BuildingMetrics {
     buildingName: string;
     totalStations: number;
-    totalBottleSaved: number;
-    avgBottleSaved: number;
+    totalBottlesSaved: number;
+    avgBottlesSaved: number;
 }
 
 interface StationMetrics {
@@ -129,8 +129,8 @@ export default function EnvironmentTable() {
                     <tr key={area.areaName}>
                       <td>{area.areaName}</td>
                       <td>{area.totalStations}</td>
-                      <td>{area.totalBottleSaved}</td>
-                      <td>{Math.round(area.avgBottleSaved)}</td>
+                      <td>{area.totalBottlesSaved}</td>
+                      <td>{Math.round(area.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -155,8 +155,8 @@ export default function EnvironmentTable() {
                     <tr key={building.buildingName}>
                       <td>{building.buildingName}</td>
                       <td>{building.totalStations}</td>
-                      <td>{building.totalBottleSaved}</td>
-                      <td>{Math.round(building.avgBottleSaved)}</td>
+                      <td>{building.totalBottlesSaved}</td>
+                      <td>{Math.round(building.avgBottlesSaved)}</td>
                     </tr>
                   ))}
                 </tbody>
