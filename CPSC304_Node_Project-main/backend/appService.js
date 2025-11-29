@@ -855,7 +855,6 @@ async function getMetricsByStation() {
         JOIN STATION s ON sen.STATIONID = s.STATIONID
         JOIN BUILDING b ON s.BUILDINGID = b.BUILDINGID
         JOIN CAMPUSAREA ca ON b.AREAID = ca.AREAID
-        WHERE sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
