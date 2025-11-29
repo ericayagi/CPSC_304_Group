@@ -9,7 +9,7 @@ interface IssueReport {
 
 interface IssueReportTableProps {
   data: IssueReport[] | null;
-  onCreateTicket: (reportId: number, stationId: number, reportCategory: string) => void;
+  onCreateTicket: (reportId: number, stationID: number, reportCategory: string) => void;
 }
 
 const formatDate = (dateString: string) => {

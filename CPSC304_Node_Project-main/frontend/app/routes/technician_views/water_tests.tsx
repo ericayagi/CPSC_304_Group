@@ -9,7 +9,7 @@ import {
 
 interface WaterTicket {
   testId: number;
-  stationId: number;
+  stationID: number;
   testType: string;
   dateCollected: string;
   floor: string;
@@ -60,11 +60,11 @@ export default function WaterTests({ techId }: { techId: number }) {
 
   const handlePickUpTicket = async (
     testId: number,
-    stationId: number,
+    stationID: number,
     techId: number
   ) => {
     try {
-      await pickupWaterTicket(testId, stationId, techId);
+      await pickupWaterTicket(testId, stationID, techId);
       if (showUnassigned) {
         const unassignedData = await getUnassignedWaterTickets();
         setUnassignedTickets(unassignedData.data);
@@ -78,9 +78,9 @@ export default function WaterTests({ techId }: { techId: number }) {
     }
   };
 
-  const handleUnpickUpTicket = async (testId: number, stationId: number) => {
+  const handleUnpickUpTicket = async (testId: number, stationID: number) => {
     try {
-      await unpickupWaterTicket(testId, stationId);
+      await unpickupWaterTicket(testId, stationID);
       if (showAssigned) {
         const assignedData = await getAssignedWaterTickets(techId);
         setAssignedTickets(assignedData.data);
@@ -94,7 +94,7 @@ export default function WaterTests({ techId }: { techId: number }) {
     }
   };
 
-  const handleCloseTicket = async (testId: number, stationId: number) => {
+  const handleCloseTicket = async (testId: number, stationID: number) => {
     const result = prompt("Enter the water quality test result:");
     if (result === null) {
       alert("Please enter some result.");
@@ -108,7 +108,7 @@ export default function WaterTests({ techId }: { techId: number }) {
     }
 
     try {
-      const response = await closeWaterTicket(testId, stationId, numericResult);
+      const response = await closeWaterTicket(testId, stationID, numericResult);
       
       if (response.success) {
         if (response.inRange === "Y") {
@@ -155,7 +155,7 @@ export default function WaterTests({ techId }: { techId: number }) {
                 {assignedTickets.map((ticket) => (
                   <tr key={ticket.testId}>
                     <td>{ticket.testId}</td>
-                    <td>{ticket.stationId}</td>
+                    <td>{ticket.stationID}</td>
                     <td>{ticket.testType}</td>
                     <td>{formatDate(ticket.dateCollected)}</td>
                     <td>{ticket.floor}</td>
@@ -163,14 +163,14 @@ export default function WaterTests({ techId }: { techId: number }) {
                     <td>
                       <button
                         onClick={() =>
-                          handleUnpickUpTicket(ticket.testId, ticket.stationId)
+                          handleUnpickUpTicket(ticket.testId, ticket.stationID)
                         }
                       >
                         Unpick Up
                       </button>
                       <button
                         onClick={() =>
-                          handleCloseTicket(ticket.testId, ticket.stationId)
+                          handleCloseTicket(ticket.testId, ticket.stationID)
                         }
                       >
                         Close with Result
@@ -207,7 +207,7 @@ export default function WaterTests({ techId }: { techId: number }) {
                 {unassignedTickets.map((ticket) => (
                   <tr key={ticket.testId}>
                     <td>{ticket.testId}</td>
-                    <td>{ticket.stationId}</td>
+                    <td>{ticket.stationID}</td>
                     <td>{ticket.testType}</td>
                     <td>{formatDate(ticket.dateCollected)}</td>
                     <td>{ticket.floor}</td>
@@ -217,7 +217,7 @@ export default function WaterTests({ techId }: { techId: number }) {
                         onClick={() =>
                           handlePickUpTicket(
                             ticket.testId,
-                            ticket.stationId,
+                            ticket.stationID,
                             techId
                           )
                         }

@@ -16,7 +16,7 @@ interface MaintenanceTicket {
   ticketStatus: string;
   reportCategory: string;
   serviceDate: string | null;
-  stationId: number;
+  stationID: number;
   floor: string;
   buildingName: string;
 }
@@ -223,7 +223,7 @@ export default function MaintenanceTickets({ techId }: { techId: number }) {
                     <td>{ticket.ticketStatus}</td>
                     <td>{ticket.reportCategory}</td>
                     <td>{formatDate(ticket.serviceDate)}</td>
-                    <td>{ticket.stationId}</td>
+                    <td>{ticket.stationID}</td>
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
                     <td>
@@ -276,7 +276,7 @@ export default function MaintenanceTickets({ techId }: { techId: number }) {
                     <td>{ticket.ticketId}</td>
                     <td>{ticket.ticketStatus}</td>
                     <td>{ticket.reportCategory}</td>
-                    <td>{ticket.stationId}</td>
+                    <td>{ticket.stationID}</td>
                     <td>{ticket.floor}</td>
                     <td>{ticket.buildingName}</td>
                     <td>
