@@ -18,7 +18,7 @@ interface BuildingMetrics {
 }
 
 interface StationMetrics {
-    stationId: number;
+    stationID: number;
     buildingName: string;
     areaName: string;
     bottlesSaved: number;
@@ -85,8 +85,8 @@ export default function EnvironmentTable() {
               </thead>
               <tbody>
                 {topPerformers.map((station) => (
-                  <tr key={station.stationId}>
-                    <td>{station.stationId}</td>
+                  <tr key={station.stationID}>
+                    <td>{station.stationID}</td>
                     <td>{station.buildingName}</td>
                     <td>{station.areaName}</td>
                     <td>{station.bottlesSaved}</td>
@@ -188,8 +188,8 @@ export default function EnvironmentTable() {
                 </thead>
                 <tbody>
               {stationData.map((station) => (
-                    <tr key={station.stationId}>
-                      <td>{station.stationId}</td>
+                    <tr key={station.stationID}>
+                      <td>{station.stationID}</td>
                       <td>{station.buildingName}</td>
                       <td>{station.areaName}</td>
                       <td>{station.bottlesSaved}</td>

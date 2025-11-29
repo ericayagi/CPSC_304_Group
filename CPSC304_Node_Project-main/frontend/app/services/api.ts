@@ -271,30 +271,36 @@ export async function loginUser(name: string, isTech: boolean) {
 }
 
 export const getMetricsByArea = async () => {
-    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-area`);
-    if (!response.ok) throw new Error('Failed to fetch area metrics');
-    return response.json();
-  };
-  
-  export const getMetricsByBuilding = async () => {
-    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-building`);
-    if (!response.ok) throw new Error('Failed to fetch building metrics');
-    return response.json();
-  };
-  
-  export const getMetricsByStation = async () => {
-    const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-station`);
-    if (!response.ok) throw new Error('Failed to fetch station metrics');
-    return response.json();
-  };
+  const response = await fetch(`${API_BASE_URL}/environmental-metrics/by-area`);
+  if (!response.ok) throw new Error("Failed to fetch area metrics");
+  return response.json();
+};
 
-    export const getTopPerformers = async () => {
-        const response = await fetch(`${API_BASE_URL}/environmental-metrics/top-performers`);
-        if (!response.ok) throw new Error('Failed to fetch top performers');
-        return response.json();
-    };
+export const getMetricsByBuilding = async () => {
+  const response = await fetch(
+    `${API_BASE_URL}/environmental-metrics/by-building`
+  );
+  if (!response.ok) throw new Error("Failed to fetch building metrics");
+  return response.json();
+};
 
-    export const getCompletedTickets = async (techId: number) => {
+export const getMetricsByStation = async () => {
+  const response = await fetch(
+    `${API_BASE_URL}/environmental-metrics/by-station`
+  );
+  if (!response.ok) throw new Error("Failed to fetch station metrics");
+  return response.json();
+};
+
+export const getTopPerformers = async () => {
+  const response = await fetch(
+    `${API_BASE_URL}/environmental-metrics/top-performers`
+  );
+  if (!response.ok) throw new Error("Failed to fetch top performers");
+  return response.json();
+};
+
+export const getCompletedTickets = async (techId: number) => {
   const response = await fetch(
     `${API_BASE_URL}/maintenance-tickets/completed/${techId}`,
     {
@@ -335,25 +341,25 @@ export const getUnassignedTicketsCount = async () => {
 };
 
 export const searchFountainByHeight = async (
-    operator: "<" | ">",
-    height: number
-  ) => {
-    const params = new URLSearchParams({
-      operator,
-      height: height.toString(),
-    });
-  
-    const response = await fetch(
-      `${API_BASE_URL}/accessibility/height-search?${params.toString()}`,
-      {
-        method: "GET",
-      }
-    );
-  
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.error || "Failed to search fountains by height");
+  operator: "<" | ">",
+  height: number
+) => {
+  const params = new URLSearchParams({
+    operator,
+    height: height.toString(),
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/accessibility/height-search?${params.toString()}`,
+    {
+      method: "GET",
     }
-  
-    return response.json(); 
-  };
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || "Failed to search fountains by height");
+  }
+
+  return response.json();
+};

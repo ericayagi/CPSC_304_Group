@@ -2,14 +2,14 @@ interface IssueReport {
   reportId: number;
   reportDate: string;
   reportCategory: string;
-  stationId: number;
+  stationID: number;
   floor: string;
   buildingName: string;
 }
 
 interface IssueReportTableProps {
   data: IssueReport[] | null;
-  onCreateTicket: (reportId: number, stationId: number, reportCategory: string) => void;
+  onCreateTicket: (reportId: number, stationID: number, reportCategory: string) => void;
 }
 
 const formatDate = (dateString: string) => {
@@ -38,11 +38,11 @@ export default function IssueReportTable({ data, onCreateTicket }: IssueReportTa
                 <td>{report.reportId}</td>
                 <td>{formatDate(report.reportDate)}</td>
                 <td>{report.reportCategory}</td>
-                <td>{report.stationId}</td>
+                <td>{report.stationID}</td>
                 <td>{report.floor}</td>
                 <td>{report.buildingName}</td>
                 <td>
-                  <button onClick={() => onCreateTicket(report.reportId, report.stationId, report.reportCategory)}>
+                  <button onClick={() => onCreateTicket(report.reportId, report.stationID, report.reportCategory)}>
                     {report.reportCategory === "Water quality concern"
                       ? "Create Water Test"
                       : "Create Maintenance Ticket"}

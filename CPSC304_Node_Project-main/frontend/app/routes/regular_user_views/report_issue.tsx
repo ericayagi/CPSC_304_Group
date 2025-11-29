@@ -11,7 +11,7 @@ interface IssueReport {
   reportId: number;
   reportDate: string;
   reportCategory: string;
-  stationId: number;
+  stationID: number;
   userID: number;
   floor: string;
   buildingName: string;
@@ -96,7 +96,7 @@ export default function ReportIssue() {
     setEditingReportID(report.reportId);
     setEditFormData({
       reportCategory: report.reportCategory,
-      stationID: report.stationId.toString(),
+      stationID: report.stationID.toString(),
     });
   };
 
@@ -257,7 +257,7 @@ export default function ReportIssue() {
                           }
                         />
                       ) : (
-                        report.stationId
+                        report.stationID
                       )}
                     </td>
                     <td>{report.floor}</td>

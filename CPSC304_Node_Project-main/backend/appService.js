@@ -89,12 +89,12 @@ async function fetchStationTableFromDb() {
     );
 
     const transformedData = result.rows.map((row) => ({
-      id: row.stationID,
+      id: row.STATIONID,
       floor: row.FLOOR,
       installDate: row.INSTALLDATE,
       status: row.STATUS,
       model: row.MODEL,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -104,39 +104,38 @@ async function fetchStationTableFromDb() {
   });
 }
 async function fetchIssueReportForUser(userId) {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, irm.userID, s.floor, b.buildingname, s.status
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, irm.userID, s.floor, b.buildingname, s.status
           FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
           WHERE irm.stationID = s.stationID AND b.buildingid = s.buildingid
           AND irm.userID = :userId
           ORDER BY irm.reportDate DESC`,
-        { userId },
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
+      { userId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    
+    const transformedData = result.rows.map((row) => ({
+      reportId: Number(row.REPORTID),
+      reportDate: row.REPORTDATE,
+      reportCategory: row.REPORTCATEGORY,
+      stationID: Number(row.STATIONID),
+      userID: row.USERID,
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+    console.log("stuff", transformedData);
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching issue reports:", err);
+    return { data: [] };
+  });
+}
 
-      const transformedData = result.rows.map((row) => ({
-        reportId: Number(row.REPORTID),
-        reportDate: row.REPORTDATE,
-        reportCategory: row.REPORTCATEGORY,
-        stationID: Number(row.stationID),
-        userID: Number(row.USERID),
-        floor: row.FLOOR,
-        buildingName: row.buildingName,
-      }));
-  
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching issue reports:", err);
-      return { data: [] };
-    });
-  }
-  
-
-  async function fetchIssueReportForStationTableFromDb() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, s.floor, b.buildingname, s.status
+async function fetchIssueReportForStationTableFromDb() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT irm.reportid, irm.reportdate, irm.reportcategory, irm.stationID, s.floor, b.buildingname, s.status
         FROM ISSUE_REPORT_MAIN irm, STATION s, Building b
         WHERE irm.stationID = s.stationID AND b.buildingid = s.buildingid
         AND NOT EXISTS (
@@ -145,17 +144,17 @@ async function fetchIssueReportForUser(userId) {
           WHERE t.reportID = irm.reportid)
         AND irm.reportCategory <> 'Water quality concern'
         ORDER BY irm.reportDate`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
     const transformedData = result.rows.map((row) => ({
       reportId: Number(row.REPORTID),
       reportDate: row.REPORTDATE,
       reportCategory: row.REPORTCATEGORY,
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -166,65 +165,64 @@ async function fetchIssueReportForUser(userId) {
 }
 
 async function createIssueReport(reportCategory, stationID, userID) {
-    return await withOracleDB(async (connection) => {
-      // If it's a water quality concern, create ONLY a water test 
-      if (reportCategory === "Water quality concern") {
-        // Check if a water test already exists for this station today
-        const existingTest = await connection.execute(
-          `SELECT testID FROM WATER_QUALITY_TEST_MAIN
+  return await withOracleDB(async (connection) => {
+    // If it's a water quality concern, create ONLY a water test
+    if (reportCategory === "Water quality concern") {
+      // Check if a water test already exists for this station today
+      const existingTest = await connection.execute(
+        `SELECT testID FROM WATER_QUALITY_TEST_MAIN
            WHERE stationID = :stationID AND dateCollected = TRUNC(SYSDATE)`,
-          { stationID: stationID },
-          { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        );
+        { stationID: stationID },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
 
-        if (existingTest.rows.length > 0) {
-          return { 
-            success: false, 
-            error: "A water quality test already exists for this station today." 
-          };
-        }
-
-        const testType = pickRandomWaterTestType();
-  
-        await connection.execute(
-          `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
-           VALUES (test_seq.NEXTVAL, :stationID, NULL, TRUNC(SYSDATE), :testType)`,
-          { stationID: stationID, testType },
-          { autoCommit: false }
-        );
-  
-        await connection.execute(
-          `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationID`,
-          { stationID: stationID },
-          { autoCommit: false }
-        );
-  
-        await connection.commit();
-        return { success: true, type: "water_test" };
+      if (existingTest.rows.length > 0) {
+        return {
+          success: false,
+          error: "A water quality test already exists for this station today.",
+        };
       }
 
-    // Otherwise create a normal issue report
-    await connection.execute(
-        `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
-           VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
-        [reportCategory, userID, stationID],
+      const testType = pickRandomWaterTestType();
+
+      await connection.execute(
+        `INSERT INTO WATER_QUALITY_TEST_MAIN (testID, stationID, waterQualityResult, dateCollected, testType)
+           VALUES (test_seq.NEXTVAL, :stationID, NULL, TRUNC(SYSDATE), :testType)`,
+        { stationID: stationID, testType },
         { autoCommit: false }
       );
 
       await connection.execute(
-        `UPDATE STATION SET status = 'issue' WHERE stationID = :stationID`,
+        `UPDATE STATION SET status = 'out-of-service' WHERE stationID = :stationID`,
         { stationID: stationID },
         { autoCommit: false }
       );
 
       await connection.commit();
-      return { success: true };
-    }).catch((err) => {
-      console.error("Error creating issue report:", err);
-      return { success: false, error: err.message };
-    });
-  }
-  
+      return { success: true, type: "water_test" };
+    }
+
+    // Otherwise create a normal issue report
+    await connection.execute(
+      `INSERT INTO ISSUE_REPORT_MAIN (reportID, reportCategory, reportDate,  userID, stationID)
+           VALUES (report_seq.NEXTVAL, :1, TRUNC(SYSDATE), :2, :3)`,
+      [reportCategory, userID, stationID],
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE STATION SET status = 'issue' WHERE stationID = :stationID`,
+      { stationID: stationID },
+      { autoCommit: false }
+    );
+    
+    await connection.commit();
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error creating issue report:", err);
+    return { success: false, error: err.message };
+  });
+}
 
 async function deleteIssueReport(reportID) {
   return await withOracleDB(async (connection) => {
@@ -300,9 +298,9 @@ async function fetchAssignedMaintenanceTickets(techId) {
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -330,9 +328,9 @@ async function fetchUnassignedMaintenanceTickets() {
       ticketStatus: row.TICKETSTATUS,
       reportCategory: row.REPORTCATEGORY,
       serviceDate: row.SERVICEDATE,
-      stationID: Number(row.stationID),
+      stationID: Number(row.STATIONID),
       floor: row.FLOOR,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -554,7 +552,6 @@ async function getFilteredStations(filters = {}) {
     const result = await connection.execute(query, userSelects, {
       outFormat: oracledb.OUT_FORMAT_OBJECT,
     });
-
     const transformedData = result.rows.map((row) => ({
       id: row.ID,
       campusArea: row.CAMPUSAREA,
@@ -563,7 +560,7 @@ async function getFilteredStations(filters = {}) {
       installDate: row.INSTALLDATE,
       status: row.STATUS,
       model: row.MODEL,
-      buildingName: row.buildingName,
+      buildingName: row.BUILDINGNAME,
     }));
 
     return { data: transformedData };
@@ -604,8 +601,8 @@ async function getBuildings() {
       [],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
+    const buildings = result.rows.map((row) => row.BUILDINGNAME);
 
-    const buildings = result.rows.map((row) => row.buildingName);
     return { data: buildings };
   }).catch((err) => {
     console.error("Error fetching buildings:", err);
@@ -700,7 +697,7 @@ const ALLOWED_FIELDS = {
   flowRate: "bf.flowRate",
   hasSensor: "bf.hasSensor",
   height: "f.height",
-  numberSpouts: "f.numberSpouts"
+  numberSpouts: "f.numberSpouts",
 };
 
 async function projectStations(selectedFields) {
@@ -781,9 +778,9 @@ async function getOverloadedTechs() {
 }
 
 async function getMetricsByArea() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT 
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT 
           ca.AREANAME as areaName,
           COUNT(s.stationID) as totalStations,
           SUM(sen.bottleSaveCounter) as totalBottlesSaved,
@@ -794,29 +791,28 @@ async function getMetricsByArea() {
         JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
         GROUP BY ca.AREANAME
         ORDER BY totalBottlesSaved DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      const transformedData = result.rows.map(row => ({
-        areaName: row.AREANAME,
-        totalStations: row.TOTALSTATIONS,
-        totalBottlesSaved: row.TOTALBOTTLESSAVED,
-        avgBottlesSaved: row.AVGBOTTLESSAVED
-      }));
+    const transformedData = result.rows.map((row) => ({
+      areaName: row.AREANAME,
+      totalStations: row.TOTALSTATIONS,
+      totalBottlesSaved: row.TOTALBOTTLESSAVED,
+      avgBottlesSaved: row.AVGBOTTLESSAVED,
+    }));
 
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching area metrics:", err);
-      return { data: [] };
-    });
-  }
-
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching area metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getMetricsByBuilding() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT 
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT 
           b.buildingName as buildingName,
           COUNT(s.stationID) as totalStations,
           SUM(sen.bottleSaveCounter) as totalBottlesSaved,
@@ -826,28 +822,28 @@ async function getMetricsByBuilding() {
         JOIN BUILDING b ON s.buildingID = b.buildingID
         GROUP BY b.buildingName
         ORDER BY totalBottlesSaved DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map(row => ({
-        buildingName: row.BUILDINGNAME,
-        totalStations: row.TOTALSTATIONS,
-        totalBottlesSaved: row.TOTALBOTTLESSAVED,
-        avgBottlesSaved: row.AVGBOTTLESSAVED
-      }));
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching building metrics:", err);
-      return { data: [] };
-    });
-  }
+    const transformedData = result.rows.map((row) => ({
+      buildingName: row.BUILDINGNAME,
+      totalStations: row.TOTALSTATIONS,
+      totalBottlesSaved: row.TOTALBOTTLESSAVED,
+      avgBottlesSaved: row.AVGBOTTLESSAVED,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching building metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getMetricsByStation() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT 
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT 
           s.stationID as stationID,
           b.buildingName as buildingName,
           ca.AREANAME as areaName,
@@ -857,28 +853,28 @@ async function getMetricsByStation() {
         JOIN BUILDING b ON s.buildingID = b.buildingID
         JOIN CAMPUSAREA ca ON b.areaID = ca.areaID
         ORDER BY sen.bottleSaveCounter DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map(row => ({
-        stationId: row.STATIONID,
-        buildingName: row.BUILDINGNAME,
-        areaName: row.AREANAME,
-        bottlesSaved: row.BOTTLESSAVED
-      }));
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching station metrics:", err);
-      return { data: [] };
-    });
-  }
+    const transformedData = result.rows.map((row) => ({
+      stationId: row.STATIONID,
+      buildingName: row.BUILDINGNAME,
+      areaName: row.AREANAME,
+      bottlesSaved: row.BOTTLESSAVED,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching station metrics:", err);
+    return { data: [] };
+  });
+}
 
 async function getTopPerformers() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT 
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT 
           s.stationID as stationID,
           b.buildingName as buildingName,
           ca.AREANAME as areaName,
@@ -891,36 +887,34 @@ async function getTopPerformers() {
         GROUP BY s.stationID, b.buildingName, ca.AREANAME, sen.bottleSaveCounter
         HAVING sen.bottleSaveCounter > (SELECT AVG(bottleSaveCounter) FROM SENSOR)
         ORDER BY sen.bottleSaveCounter DESC`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map(row => ({
-        stationId: row.STATIONID,
-        buildingName: row.BUILDINGNAME,
-        areaName: row.AREANAME,
-        bottlesSaved: row.BOTTLESSAVED
-      }));
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      return { data: transformedData };
-      
-    }).catch((err) => {
-      console.error("Error fetching top performers:", err);
-      return { data: [] };
-    });
-  }
+    const transformedData = result.rows.map((row) => ({
+      stationId: row.STATIONID,
+      buildingName: row.BUILDINGNAME,
+      areaName: row.AREANAME,
+      bottlesSaved: row.BOTTLESSAVED,
+    }));
 
-  
-  const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching top performers:", err);
+    return { data: [] };
+  });
+}
+
+const WATER_TEST_TYPES = ["pH", "Lead", "Bacteria", "Chlorine", "Fluoride"];
 
 function pickRandomWaterTestType() {
   const index = Math.floor(Math.random() * WATER_TEST_TYPES.length);
   return WATER_TEST_TYPES[index];
 }
 async function fetchAssignedWaterTickets(techId) {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
          FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b, Performs p 
          WHERE w.stationID = s.stationID 
          AND s.buildingID = b.buildingID
@@ -929,29 +923,29 @@ async function fetchAssignedWaterTickets(techId) {
          AND p.techID = :techId
          AND w.waterQualityResult IS NULL
          ORDER BY w.testID`,
-        { techId },
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map((row) => ({
-        testId: Number(row.TESTID),
-        stationID: Number(row.stationID),
-        testType: row.TESTTYPE,
-        dateCollected: row.DATECOLLECTED,
-        floor: row.FLOOR,
-        buildingName: row.buildingName,
-      }));
-  
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching assigned water tickets:", err);
-      return { data: [] };
-    });
-  }
-  async function fetchUnassignedWaterTickets() {
-    return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
+      { techId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      testId: Number(row.TESTID),
+      stationID: Number(row.STATIONID),
+      testType: row.TESTTYPE,
+      dateCollected: row.DATECOLLECTED,
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching assigned water tickets:", err);
+    return { data: [] };
+  });
+}
+async function fetchUnassignedWaterTickets() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT w.testID, w.stationID, w.testType, w.dateCollected, s.floor, b.buildingname
          FROM WATER_QUALITY_TEST_MAIN w, STATION s, BUILDING b
          WHERE w.stationID = s.stationID 
          AND s.buildingID = b.buildingID
@@ -960,133 +954,133 @@ async function fetchAssignedWaterTickets(techId) {
            SELECT p.testID FROM Performs p 
          )
          ORDER BY w.testID`,
-        [],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map((row) => ({
-        testId: Number(row.TESTID),
-        stationID: Number(row.stationID),
-        testType: row.TESTTYPE,
-        dateCollected: row.DATECOLLECTED,
-        floor: row.FLOOR,
-        buildingName: row.buildingName,
-      }));
-  
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error fetching unassigned water tickets:", err);
-      return { data: [] };
-    });
-  }
-  async function pickupWaterTicket(testId, stationID, techId) {
-    return await withOracleDB(async (connection) => {
-      await connection.execute(
-        `INSERT INTO Performs (testID, stationID, techID)
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      testId: Number(row.TESTID),
+      stationID: Number(row.STATIONID),
+      testType: row.TESTTYPE,
+      dateCollected: row.DATECOLLECTED,
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error fetching unassigned water tickets:", err);
+    return { data: [] };
+  });
+}
+async function pickupWaterTicket(testId, stationID, techId) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `INSERT INTO Performs (testID, stationID, techID)
          VALUES (:testId, :stationID, :techId)`,
-        { testId, stationID, techId },
-        { autoCommit: true }
-      );
-  
-      return { success: true };
-    }).catch((err) => {
-      console.error("Error picking up water ticket:", err);
-      return { success: false, error: err.message };
-    });
-  }
-  
-  async function unpickupWaterTicket(testId, stationID) {
-    return await withOracleDB(async (connection) => {
-      await connection.execute(
-        `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationID`,
-        { testId, stationID },
-        { autoCommit: true }
-      );
-      
-      return { success: true };
-    }).catch((err) => {
-      console.error("Error unpicking water ticket:", err);
-      return { success: false, error: err.message };
-    });
-  }
+      { testId, stationID, techId },
+      { autoCommit: true }
+    );
 
-  function computeWaterResultInRange(testType, numericResult) {
-    const type = (testType || "").toLowerCase();
-  
-    switch (type) {
-      case "ph":
-        return numericResult >= 7 && numericResult <= 7.5;
-      case "fluoride":
-        return numericResult < 2;
-      case "lead":
-        return numericResult < 0.015;
-      case "bacteria":
-        return (numericResult = 0);
-      case "chlorine":
-        return numericResult <= 4;
-      default:
-        return false;
-    }
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error picking up water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+async function unpickupWaterTicket(testId, stationID) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `DELETE FROM Performs WHERE testID = :testId AND stationID = :stationID`,
+      { testId, stationID },
+      { autoCommit: true }
+    );
+
+    return { success: true };
+  }).catch((err) => {
+    console.error("Error unpicking water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+function computeWaterResultInRange(testType, numericResult) {
+  const type = (testType || "").toLowerCase();
+
+  switch (type) {
+    case "ph":
+      return numericResult >= 7 && numericResult <= 7.5;
+    case "fluoride":
+      return numericResult < 2;
+    case "lead":
+      return numericResult < 0.015;
+    case "bacteria":
+      return (numericResult = 0);
+    case "chlorine":
+      return numericResult <= 4;
+    default:
+      return false;
   }
-  
-  async function closeWaterTicket(testId, stationID, resultValue) {
-    return await withOracleDB(async (connection) => {
-      const testResult = await connection.execute(
-        `SELECT testType FROM WATER_QUALITY_TEST_MAIN
+}
+
+async function closeWaterTicket(testId, stationID, resultValue) {
+  return await withOracleDB(async (connection) => {
+    const testResult = await connection.execute(
+      `SELECT testType FROM WATER_QUALITY_TEST_MAIN
          WHERE testID = :testId AND stationID = :stationID`,
-        { testId, stationID },
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const testType = testResult.rows[0].TESTTYPE;
-      const numericResult = Number(resultValue);
-  
-      const inRangeFlag = computeWaterResultInRange(testType, numericResult)
-        ? "Y"
-        : "N";
-      const resultString = String(resultValue);
+      { testId, stationID },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      await connection.execute(
-        `INSERT INTO WATER_RESULT (waterQualityResult, inRange)
+    const testType = testResult.rows[0].TESTTYPE;
+    const numericResult = Number(resultValue);
+
+    const inRangeFlag = computeWaterResultInRange(testType, numericResult)
+      ? "Y"
+      : "N";
+    const resultString = String(resultValue);
+
+    await connection.execute(
+      `INSERT INTO WATER_RESULT (waterQualityResult, inRange)
          SELECT :resultString, :inRangeFlag FROM DUAL
          WHERE NOT EXISTS (
            SELECT 1 FROM WATER_RESULT WHERE waterQualityResult = :resultString
          )`,
-        { resultString, inRangeFlag },
-        { autoCommit: false }
-      );
-  
-      await connection.execute(
-        `UPDATE WATER_QUALITY_TEST_MAIN
+      { resultString, inRangeFlag },
+      { autoCommit: false }
+    );
+
+    await connection.execute(
+      `UPDATE WATER_QUALITY_TEST_MAIN
          SET waterQualityResult = :resultString
          WHERE testID = :testId AND stationID = :stationID`,
-        { resultString, testId, stationID },
-        { autoCommit: false }
-      );
+      { resultString, testId, stationID },
+      { autoCommit: false }
+    );
 
-      const newStatus = inRangeFlag === "Y" ? "operational" : "out-of-service";
+    const newStatus = inRangeFlag === "Y" ? "operational" : "out-of-service";
 
-      await connection.execute(
-        `UPDATE STATION SET status = :newStatus WHERE stationID = :stationID`,
-        { newStatus, stationID },
-        { autoCommit: false }
-      );
-  
-      await connection.commit();
-      return { success: true, inRange: inRangeFlag };
-    }).catch((err) => {
-      console.error("Error closing water ticket:", err);
-      return { success: false, error: err.message };
-    });
+    await connection.execute(
+      `UPDATE STATION SET status = :newStatus WHERE stationID = :stationID`,
+      { newStatus, stationID },
+      { autoCommit: false }
+    );
+
+    await connection.commit();
+    return { success: true, inRange: inRangeFlag };
+  }).catch((err) => {
+    console.error("Error closing water ticket:", err);
+    return { success: false, error: err.message };
+  });
+}
+
+async function searchFountainByHeight(operator, height) {
+  if (operator !== "<" && operator !== ">") {
+    throw new Error("Invalid comparison operator");
   }
 
-  async function searchFountainByHeight(operator, height) {
-    if (operator !== "<" && operator !== ">") {
-      throw new Error("Invalid comparison operator");
-    }
-  
-    return await withOracleDB(async (connection) => {
-        const sql = `
+  return await withOracleDB(async (connection) => {
+    const sql = `
         SELECT
           f.stationID     AS stationId,
           f.height        AS height,
@@ -1100,37 +1094,37 @@ async function fetchAssignedWaterTickets(techId) {
         WHERE f.height ${operator === "<" ? "<" : ">"} :height
         ORDER BY f.height
       `;
-      
-      const result = await connection.execute(
-        sql,
-        { height },
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      const transformedData = result.rows.map((row) => ({
-        stationId: Number(row.STATIONID),
-        height: Number(row.HEIGHT),
-        floor: row.FLOOR,
-        buildingName: row.BUILDINGNAME,
-        areaName: row.AREANAME,
-      }));
-  
-      return { data: transformedData };
-    }).catch((err) => {
-      console.error("Error searching fountains by height:", err);
-      return { data: [] };
-    });
-  }
+
+    const result = await connection.execute(
+      sql,
+      { height },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    const transformedData = result.rows.map((row) => ({
+      stationId: Number(row.STATIONID),
+      height: Number(row.HEIGHT),
+      floor: row.FLOOR,
+      buildingName: row.BUILDINGNAME,
+      areaName: row.AREANAME,
+    }));
+
+    return { data: transformedData };
+  }).catch((err) => {
+    console.error("Error searching fountains by height:", err);
+    return { data: [] };
+  });
+}
 
 module.exports = {
-    searchFountainByHeight,
-    closeWaterTicket,
-    fetchAssignedWaterTickets,
-    fetchUnassignedWaterTickets,
-    pickupWaterTicket,
-    computeWaterResultInRange,
-    unpickupWaterTicket,
-    pickRandomWaterTestType,
+  searchFountainByHeight,
+  closeWaterTicket,
+  fetchAssignedWaterTickets,
+  fetchUnassignedWaterTickets,
+  pickupWaterTicket,
+  computeWaterResultInRange,
+  unpickupWaterTicket,
+  pickRandomWaterTestType,
   testOracleConnection,
   fetchStationTableFromDb,
   fetchIssueReportForStationTableFromDb,
